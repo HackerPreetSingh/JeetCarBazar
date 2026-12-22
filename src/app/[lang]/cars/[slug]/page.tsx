@@ -253,7 +253,7 @@ export default async function CarPage({ params }: Props) {
   );
 }
 
-/** Static sites can't send HTTP redirects per page, so this forwards the browser instead. */
+/** Backup for the 301 in out/_redirects (see src/app/%5Fredirects): forwards the browser if that rule is ever missing. */
 function RedirectTo({ href }: { href: string }) {
   return (
     <div className="container-page py-24 text-center">

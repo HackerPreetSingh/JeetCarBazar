@@ -1,6 +1,0 @@
-# Cloudflare Pages: old links without a language go to the Hindi site.
-/cars          /hi/cars          302
-/cars/*        /hi/cars/:splat   302
-/used-cars/*   /hi/used-cars/:splat 302
-/sell          /hi/sell          302
-/contact       /hi/contact       302
