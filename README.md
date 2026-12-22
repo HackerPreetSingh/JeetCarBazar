@@ -1,86 +1,56 @@
-# Jeet Car Bazar
+# Jeet Car Bazar – website
 
-A modern, responsive web application for buying and selling used cars on commission basis.
+Bilingual (Hindi / English) website for **Jeet Car Bazar**, a used-car dealer on Pilibhit Bypass Road, Bareilly, run by Manjeet Singh for 30+ years. It lists the cars in stock and is built to rank on Google for searches like "used cars Bareilly" and "Maruti cars Bareilly".
 
-## Features
+**Going live / Google setup:** [docs/SETUP_GUIDE.md](docs/SETUP_GUIDE.md) · **Admin app changes:** [docs/ADMIN_APP_PROMPT.md](docs/ADMIN_APP_PROMPT.md)
 
-- **Sticky Navbar:** Always visible at the top, with smooth scroll navigation to sections.
-- **Home Section:** Video background showcasing the brand.
-- **About Us Section:** Auto-swiping oval image carousel on the left, company info on the right.
-- **Cars Section:** Paginated car listings with auto-swiping image carousel and detailed info tiles.
-- **Contact Us Section:** Contact details with social media and communication icons.
-- **Responsive Design:** Works seamlessly on desktop and mobile devices.
-- **Custom Indian Number Formatting:** Car prices displayed in Indian comma style.
-
-## Tech Stack
-
-- [Next.js](https://nextjs.org/) (App Router)
-- [React](https://react.dev/)
-- [Tailwind CSS](https://tailwindcss.com/)
-- [Swiper.js](https://swiperjs.com/) (for carousels)
-- [React Icons](https://react-icons.github.io/react-icons/) (for social/contact icons)
-
-## Getting Started
-
-1. **Clone the repository:**
-   ```sh
-   git clone https://github.com/yourusername/jeet-car-bazar.git
-   cd jeet-car-bazar
-   ```
-
-2. **Install dependencies:**
-   ```sh
-   npm install
-   ```
-
-3. **Run the development server:**
-   ```sh
-   npm run dev
-   ```
-
-4. **Open [http://localhost:3000](http://localhost:3000) in your browser.**
-
-## Project Structure
+## How it fits together (all free)
 
 ```
-src/
-  app/
-    home/
-      page.tsx
-    aboutus/
-      page.tsx
-    cars/
-      page.tsx
-    contactus/
-      page.tsx
-    navbar/
-      page.tsx
-    globals.css
-    layout.tsx
-    page.tsx
-  data/
-    cars.json
-    aboutusText.json
-public/
-  cars/
-    car1.jpg
-    car2.jpg
-    car3.jpg
-  about/
-    IMG_0853.HEIC
-    IMG_0966.HEIC
-    IMG_1146.HEIC
-  car_running.mp4
+ Admin app (Flutter)                          Website (this repo)
+ ───────────────────                          ───────────────────
+ photos ──► Cloudinary  cars/{carId}/…  ◄──── resized on the fly (f_auto,q_auto,w_…)
+ car data ─► Firestore `cars` ◄──────────── read once per build (REST, public fields only)
+          └► Firestore `cars_private`       (finalPrice, regNo – never read by the site)
+ after save ─► Cloudflare deploy hook ──► `next build` → static HTML in out/ → Cloudflare (Workers static assets)
+                       GitHub Action ──► same hook every morning (safety net)
 ```
 
-## Customization
+* **Static and fast.** Every page is plain HTML built ahead of time (`output: "export"`). Google sees every car, and visitors' phones download almost no JavaScript.
+* **Updates in about 2 minutes.** Saving in the admin app triggers a rebuild.
+* **Tolerant of old data.** [normalize.ts](src/lib/cars/normalize.ts) accepts both the old admin-app fields (`demandPrice`, `mileage`, `fuelVersion`…) and the new ones.
 
-- **Add/Remove Cars:** Edit `src/data/cars.json`.
-- **Change About Us Text:** Edit `src/data/aboutusText.ts`.
-- **Update Images:** Place new images in `public/cars/` or `public/about/` and update the arrays in the respective components.
+## Pages
 
-MIT
+| URL | What |
+|---|---|
+| `/` | Picks `/hi` or `/en` in the browser (saved choice → browser language → Hindi) |
+| `/{lang}` | Home: hero with 30+ years / 5,000+ cars, services, latest cars, brands, owner, FAQ, map |
+| `/{lang}/cars` | All cars in stock with search, filters and sorting |
+| `/{lang}/cars/{year-title-id}` | One car: gallery, specs, WhatsApp/call, similar cars |
+| `/{lang}/cars/{firestoreId}` | Forwards to the full URL above (for links shared from the admin app) |
+| `/{lang}/used-cars/{brand}` | Brand landing page, e.g. `/hi/used-cars/maruti-suzuki` |
+| `/{lang}/sell`, `/{lang}/contact` | Sell your car, contact & timings |
+| `/sitemap.xml`, `/robots.txt`, `404.html` | Generated at build time |
 
----
+* **Text:** [src/lib/i18n/dictionaries.ts](src/lib/i18n/dictionaries.ts).
+* **Business details** (address, phones, hours, listings, map pin): [src/lib/site.ts](src/lib/site.ts).
+* **Cloudflare files:** [wrangler.jsonc](wrangler.jsonc) (serve `out/`), `public/_redirects` and `public/_headers`.
 
-**Made with ❤️ by Hempreet Singh**
+## SEO built in
+
+* Separate Hindi and English URLs with `hreflang`, canonical URLs, and titles and descriptions written for local searches.
+* Structured data:
+  * `AutoDealer` on every page: address, opening hours, services, founder, JustDial link;
+  * `Car` + `Offer` on each car;
+  * `BreadcrumbList`, `ItemList`, `FAQPage`.
+* A sitemap with image entries. Sold cars and empty brand pages are `noindex`.
+
+## Development
+
+```sh
+npm install
+cp .env.example .env.local     # set USE_SAMPLE_CARS=true to preview with example cars
+npm run dev                    # http://localhost:3000/hi
+npm run build                  # writes the static site to out/
+```

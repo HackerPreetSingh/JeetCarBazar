@@ -1,0 +1,13 @@
+// Cloudflare Workers config: serve the static site that `npm run build` writes to out/.
+// No server code runs, so every request is a free static-asset request.
+{
+  "name": "jeet-car-bazar",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./out",
+    // Unknown URLs get out/404.html with a real 404 status.
+    "not_found_handling": "404-page",
+    // /hi/cars is served from out/hi/cars.html
+    "html_handling": "auto-trailing-slash"
+  }
+}

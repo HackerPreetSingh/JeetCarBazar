@@ -1,44 +1,108 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@theme {
+  /* Brand red, taken from the Jeet Car Bazar visiting card */
+  --color-brand-50: #fef2f2;
+  --color-brand-100: #fde3e4;
+  --color-brand-200: #fbcbcd;
+  --color-brand-300: #f6a2a6;
+  --color-brand-400: #ef6b72;
+  --color-brand-500: #e53e48;
+  --color-brand-600: #d61f2c;
+  --color-brand-700: #b41625;
+  --color-brand-800: #951624;
+  --color-brand-900: #7c1724;
+  --color-brand-950: #44070f;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  --color-ink: #17171c;
+  --color-cream: #faf7f2;
+  --color-whatsapp: #1a9e50;
+  --color-whatsapp-dark: #137a3d;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  --font-sans: var(--font-mukta), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-poppins), var(--font-mukta), ui-sans-serif, system-ui, sans-serif;
 }
 
 html {
   scroll-behavior: smooth;
+  -webkit-tap-highlight-color: transparent;
 }
 
-html, body {
-  overflow: auto !important;
-  scrollbar-width: none !important; /* Firefox */
-  -ms-overflow-style: none !important;  /* IE 10+ */
+body {
+  @apply bg-white text-ink antialiased;
+  font-family: var(--font-sans);
+  font-size: 1.0625rem;
+  line-height: 1.6;
 }
 
-html::-webkit-scrollbar,
-body::-webkit-scrollbar {
-  width: 0 !important;
-  height: 0 !important;
-  display: none !important;
-  background: transparent !important;
+/* Devanagari needs a little more room above/below the line */
+:lang(hi) body {
+  line-height: 1.75;
+}
+
+h1,
+h2,
+h3,
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.01em;
+}
+
+:lang(hi) h1,
+:lang(hi) h2,
+:lang(hi) h3 {
+  letter-spacing: 0;
+  line-height: 1.35;
+}
+
+@layer components {
+  .container-page {
+    @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 text-base font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply bg-brand-600 text-white hover:bg-brand-700 focus-visible:outline-brand-600;
+  }
+  .btn-whatsapp {
+    @apply bg-whatsapp text-white hover:bg-whatsapp-dark focus-visible:outline-whatsapp;
+  }
+  .btn-dark {
+    @apply bg-ink text-white hover:bg-zinc-800 focus-visible:outline-ink;
+  }
+  .btn-outline {
+    @apply border border-zinc-300 bg-white text-ink hover:border-ink focus-visible:outline-ink;
+  }
+
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-full bg-zinc-100 px-2.5 py-1 text-sm text-zinc-700;
+  }
+
+  .eyebrow {
+    @apply text-sm font-semibold tracking-wide text-brand-600 uppercase;
+  }
+
+  .section-title {
+    @apply font-display text-2xl font-bold text-ink sm:text-3xl;
+  }
+
+  .field {
+    @apply w-full rounded-xl border border-zinc-300 bg-white px-3 py-2.5 text-base text-ink focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 focus:outline-none;
+  }
+}
+
+/* Horizontal scrollers without a visible scrollbar (gallery, chips) */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }
