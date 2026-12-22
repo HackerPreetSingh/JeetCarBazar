@@ -87,7 +87,16 @@ const newestFirst = (a: Car, b: Car) =>
 
 /** Every listing including sold ones, newest first. Deduplicated per request. */
 export const getAllCars = cache(async (): Promise<Car[]> => {
-  const cars = process.env.USE_SAMPLE_CARS === "true" ? sampleCars() : await fetchFromFirestore();
+  // USE_SAMPLE_CARS: "true" (example stock), "empty" (no cars), "sold-only" – for local testing only.
+  const mode = process.env.USE_SAMPLE_CARS;
+  const cars =
+    mode === "true"
+      ? sampleCars()
+      : mode === "empty"
+        ? []
+        : mode === "sold-only"
+          ? sampleCars().map((c) => ({ ...c, status: "sold" as const }))
+          : await fetchFromFirestore();
   return cars.sort(newestFirst);
 });
 
