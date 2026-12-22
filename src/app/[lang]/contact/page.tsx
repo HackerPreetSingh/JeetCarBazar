@@ -84,7 +84,8 @@ export default async function ContactPage({ params }: Props) {
         <iframe
           title={`${business.name} – Google Maps`}
           src={mapsEmbedUrl()}
-          className="min-h-80 w-full rounded-2xl border border-zinc-200 lg:min-h-full"
+          data-reveal="zoom"
+          className="min-h-80 w-full rounded-3xl border border-zinc-200 lg:min-h-full"
           loading="lazy"
           referrerPolicy="no-referrer-when-downgrade"
         />
@@ -95,7 +96,7 @@ export default async function ContactPage({ params }: Props) {
 
 function Card({ icon: Icon, title, children }: { icon: typeof LuPhone; title: string; children: React.ReactNode }) {
   return (
-    <section className="flex gap-4 rounded-2xl border border-zinc-200 bg-white p-5">
+    <section data-reveal className="flex gap-4 rounded-3xl border border-zinc-200 bg-white p-5 transition duration-300 hover:shadow-lg">
       <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
         <Icon className="h-5 w-5" aria-hidden />
       </span>

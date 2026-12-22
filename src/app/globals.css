@@ -106,3 +106,150 @@ h3,
     scroll-behavior: auto;
   }
 }
+
+/* ───────────────────────── Motion ─────────────────────────
+   Everything below is decoration: content is fully visible without
+   JavaScript, and all of it switches off for "reduce motion" users. */
+
+:root {
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  interpolate-size: allow-keywords; /* lets <details> animate to height:auto */
+}
+
+/* Scroll reveal: only hidden once JS has marked <html class="js">, so crawlers
+   and no-JS visitors always see the content. */
+.js [data-reveal] {
+  opacity: 0;
+  transform: translateY(28px);
+  transition:
+    opacity 0.8s var(--ease-out),
+    transform 0.8s var(--ease-out);
+  transition-delay: calc(var(--i, 0) * 70ms);
+}
+.js [data-reveal="fade"] {
+  transform: none;
+}
+.js [data-reveal="zoom"] {
+  transform: scale(0.96);
+}
+.js [data-reveal][data-shown] {
+  opacity: 1;
+  transform: none;
+}
+
+/* Page enter */
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+.animate-page-in {
+  animation: page-in 0.5s var(--ease-out) both;
+}
+
+/* Hero entrance, staggered with --i */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+.animate-rise {
+  animation: rise 0.9s var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 110ms);
+}
+
+/* Slow zoom on hero photo */
+@keyframes kenburns {
+  from {
+    transform: scale(1.02);
+  }
+  to {
+    transform: scale(1.14) translate(-1.5%, -1%);
+  }
+}
+.animate-kenburns {
+  animation: kenburns 22s ease-in-out infinite alternate;
+}
+
+/* Gentle float for hero cards */
+@keyframes float {
+  50% {
+    transform: translateY(-10px);
+  }
+}
+.animate-float {
+  animation: float 6s ease-in-out infinite;
+  animation-delay: var(--delay, 0s);
+}
+
+/* Endless ticker */
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.animate-marquee {
+  animation: marquee var(--duration, 40s) linear infinite;
+}
+.marquee:hover .animate-marquee {
+  animation-play-state: paused;
+}
+
+/* Soft drifting colour blobs */
+@keyframes drift {
+  50% {
+    transform: translate(30px, -20px) scale(1.08);
+  }
+}
+.animate-drift {
+  animation: drift 14s ease-in-out infinite;
+}
+
+/* Smooth FAQ open/close (Chrome/Edge; others simply snap open) */
+details::details-content {
+  height: 0;
+  overflow: clip;
+  transition:
+    height 0.35s var(--ease-out),
+    content-visibility 0.35s allow-discrete;
+}
+details[open]::details-content {
+  height: auto;
+}
+
+/* Tap feedback */
+.btn {
+  transition:
+    background-color 0.2s,
+    color 0.2s,
+    border-color 0.2s,
+    box-shadow 0.2s,
+    transform 0.15s var(--ease-out);
+}
+.btn:active {
+  transform: scale(0.97);
+}
+
+/* Glass card on dark backgrounds */
+.glass {
+  background: rgb(255 255 255 / 0.08);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  border: 1px solid rgb(255 255 255 / 0.14);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .js [data-reveal] {
+    opacity: 1;
+    transform: none;
+  }
+}

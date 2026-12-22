@@ -54,7 +54,14 @@ Create and update both documents in a single batched write. If existing `cars` d
 
 ## 2. Security
 
-1. **Firebase Authentication.** Make the owner sign in with phone OTP or Google. Only allowlisted users can write: create an `admins/{uid}` document for each allowed person.
+Keep this simple: there are only **2 admins**, and the app is shared as a release APK (not on the Play Store). **No login screen, no OTP, no passwords.** The database still has to be protected, though: the website needs public *read* access, and without rules anyone who knows the project ID could edit or delete cars.
+
+1. **Silent sign-in (Firebase Anonymous Auth).** On first launch the app calls `FirebaseAuth.instance.signInAnonymously()` with no UI. This gives each phone a permanent user ID (UID).
+   - Add a small "Device ID" line on the settings screen, showing that UID with a copy button.
+   - One-time setup for each admin phone: copy the Device ID, and in the Firebase console create a document `admins/{thatUid}` (any field, e.g. `name: "Papa"`).
+   - Until that's done, the app shows a friendly "यह फ़ोन अभी जुड़ा नहीं है / This phone isn't approved yet – share the Device ID" message instead of failing silently.
+   - Reinstalling the app or clearing its data creates a new UID, which then needs adding again. That's rare, and acceptable.
+   - Enable "Anonymous" under Firebase console → Authentication → Sign-in method. It's free.
 2. **Firestore rules.** Deploy the rules below, and check that the app works with them:
 
 ```
@@ -79,9 +86,7 @@ service cloud.firestore {
 }
 ```
 
-3. **Cloudinary.** If the app uses an *unsigned* upload preset, anyone who extracts it from the APK can upload to the account. Do at least one of these:
-   - Best: signed uploads. A tiny free **Cloudflare Worker** verifies the Firebase ID token and returns a Cloudinary signature. Firebase Cloud Functions would need the paid Blaze plan, and everything here must stay free.
-   - Minimum: lock the preset to folder `cars/`, image formats only, max 10 MB, plus an incoming transformation that limits images to 2000 px.
+3. **Cloudinary.** An unsigned upload preset is fine for this small app. Lock it down in the Cloudinary console: folder `cars/`, image formats only, max 10 MB, plus an incoming transformation that limits images to 2000 px. Don't build a signing server.
 4. Keep secrets out of the source. Pass them with `--dart-define` at build time.
 
 ## 3. Rebuild the website after changes
@@ -124,14 +129,14 @@ POST <the deploy hook URL copied from Cloudflare → jeet-car-bazar → Settings
   - private section (final price, reg no, seller) clearly marked "सिर्फ़ आपके लिए / Only visible to you"
   - validation messages in Hindi
 - **Share to WhatsApp** button on each car. It opens WhatsApp with a message and the car's website link, `https://jeet-car-bazar.jeetcarbazar1313.workers.dev/hi/cars/<docId>`. The website forwards a bare ID to the full SEO URL. The link only works once the rebuild after saving that car has finished, so show the button for cars saved more than 2 minutes ago.
-- Turn on Firestore offline persistence, so he can fill in the form with a bad network and it syncs later. Show an "unsynced" badge when that happens.
+- Firestore offline persistence is on by default on Android. Keep it, but don't build extra sync UI.
 - Pull to refresh, and empty states with a big "+ नई कार जोड़ें / Add car" button.
 
 ## 6. Deliverables
 
 1. A short summary of the current app structure and what you changed.
 2. The `Car` and `CarPrivate` models, the repository layer (Firestore + Cloudinary + debounced website-rebuild call), and screens.
-3. The updated `firestore.rules`, plus instructions to deploy them (`firebase deploy --only firestore:rules`) and to add the owner's UID to `admins`.
+3. The updated `firestore.rules`, plus instructions to deploy them (Firebase console → Firestore → Rules → paste → Publish, or `firebase deploy --only firestore:rules`), and to add each admin phone's Device ID to `admins`.
 4. The migration action for old documents, if any exist.
 5. A test checklist I can run by hand on a real phone:
    - add a car with 5 photos on mobile data

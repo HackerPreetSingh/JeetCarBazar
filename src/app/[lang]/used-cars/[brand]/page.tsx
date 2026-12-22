@@ -46,7 +46,7 @@ export default async function BrandPage({ params }: Props) {
   return (
     <div className="bg-zinc-50">
       <div className="container-page py-10 sm:py-14">
-        <header className="mb-8 max-w-3xl">
+        <header data-reveal className="mb-8 max-w-3xl">
           <h1 className="text-3xl font-extrabold sm:text-4xl">{fill(d.brandPage.title, { brand: name })}</h1>
           {cars.length > 0 && (
             <p className="mt-3 text-lg text-zinc-600">{fill(d.brandPage.intro, { brand: name, count: cars.length })}</p>
@@ -56,7 +56,7 @@ export default async function BrandPage({ params }: Props) {
         {cars.length ? (
           <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {cars.map((car, i) => (
-              <li key={car.id}>
+              <li key={car.id} data-reveal style={{ "--i": i % 4 } as React.CSSProperties}>
                 <CarCard car={car} lang={lang} priority={i < 4} />
               </li>
             ))}

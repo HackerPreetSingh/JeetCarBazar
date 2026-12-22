@@ -1,4 +1,4 @@
-import { detectBrand, getBrand } from "./brands";
+import { detectBodyType, detectBrand, getBrand, parseBodyType } from "./brands";
 import type { Car, CarStatus } from "./types";
 
 type Raw = Record<string, unknown>;
@@ -141,7 +141,7 @@ export function normalizeCar(id: string, raw: Raw, meta: { createTime?: string; 
     price: parsePrice(raw.price ?? raw.demandPrice),
     insuranceUpto: str(raw.insuranceUpto),
     color: str(raw.color) ?? str(raw.colour),
-    bodyType: str(raw.bodyType),
+    bodyType: parseBodyType(str(raw.bodyType)) ?? detectBodyType(name, model),
     description: list(raw.description),
     descriptionHi: list(raw.descriptionHi),
     images: parseImages(raw.images),

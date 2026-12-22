@@ -33,7 +33,7 @@ export default async function CarsPage({ params }: Props) {
   return (
     <div className="bg-zinc-50">
       <div className="container-page py-10 sm:py-14">
-        <header className="mb-8">
+        <header data-reveal className="mb-8">
           <h1 className="text-3xl font-extrabold sm:text-4xl">{d.cars.title}</h1>
           <p className="mt-2 text-lg text-zinc-600">{fill(d.cars.subtitle, { count: cars.length })}</p>
         </header>

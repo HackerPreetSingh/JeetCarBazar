@@ -14,7 +14,7 @@ function formatTime(hhmm: string, lang: Locale) {
 }
 
 /** "● Open now · closes at 8 PM" – worked out in the visitor's browser from India time. */
-export function OpenStatus({ lang, labels }: { lang: Locale; labels: Dictionary["contact"] }) {
+export function OpenStatus({ lang, labels, tone = "light" }: { lang: Locale; labels: Dictionary["contact"]; tone?: "light" | "dark" }) {
   const [status, setStatus] = useState<ReturnType<typeof shopStatus> | null>(null);
 
   useEffect(() => {
@@ -33,11 +33,18 @@ export function OpenStatus({ lang, labels }: { lang: Locale; labels: Dictionary[
 
   return (
     <span className="inline-flex items-center gap-2 text-sm">
-      <span className={`h-2.5 w-2.5 rounded-full ${status.open ? "bg-whatsapp" : "bg-zinc-400"}`} aria-hidden />
-      <span className={`font-semibold ${status.open ? "text-whatsapp-dark" : "text-zinc-600"}`}>
+      <span className="relative flex h-2.5 w-2.5" aria-hidden>
+        {status.open && <span className="absolute inset-0 animate-ping rounded-full bg-whatsapp opacity-60" />}
+        <span className={`relative h-2.5 w-2.5 rounded-full ${status.open ? "bg-whatsapp" : "bg-zinc-400"}`} />
+      </span>
+      <span
+        className={`font-semibold ${
+          status.open ? (tone === "dark" ? "text-emerald-300" : "text-whatsapp-dark") : tone === "dark" ? "text-zinc-300" : "text-zinc-600"
+        }`}
+      >
         {status.open ? labels.openNow : labels.closedNow}
       </span>
-      <span className="text-zinc-500">· {detail}</span>
+      <span className={tone === "dark" ? "text-zinc-400" : "text-zinc-500"}>· {detail}</span>
     </span>
   );
 }

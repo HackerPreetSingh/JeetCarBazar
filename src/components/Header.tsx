@@ -14,7 +14,14 @@ type Props = { lang: Locale; nav: Dictionary["nav"] };
 export function Header({ lang, nav }: Props) {
   const pathname = usePathname() || `/${lang}`;
   const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   useEffect(() => setOpen(false), [pathname]);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 12);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   const other: Locale = lang === "hi" ? "en" : "hi";
   const switchHref = pathname.replace(/^\/(en|hi)(?=\/|$)/, `/${other}`);
@@ -30,8 +37,12 @@ export function Header({ lang, nav }: Props) {
   const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-zinc-200/80 bg-white/90 backdrop-blur supports-[backdrop-filter]:bg-white/75">
-      <div className="container-page flex h-16 items-center justify-between gap-4 md:h-18">
+    <header
+      className={`sticky top-0 z-40 border-b backdrop-blur-xl transition-all duration-300 ${
+        scrolled ? "border-zinc-200/80 bg-white/85 shadow-[0_8px_30px_-12px_rgb(0_0_0/0.18)]" : "border-transparent bg-white/95"
+      }`}
+    >
+      <div className={`container-page flex items-center justify-between gap-4 transition-all duration-300 ${scrolled ? "h-14 md:h-16" : "h-16 md:h-18"}`}>
         <Link href={localePath(lang)} aria-label={`${business.name} – ${nav.home}`} className="shrink-0">
           <Logo />
         </Link>
@@ -80,7 +91,7 @@ export function Header({ lang, nav }: Props) {
       </div>
 
       {open && (
-        <nav id="mobile-menu" aria-label="Mobile" className="border-t border-zinc-200 bg-white md:hidden">
+        <nav id="mobile-menu" aria-label="Mobile" className="animate-page-in border-t border-zinc-200 bg-white md:hidden">
           <ul className="container-page flex flex-col py-2">
             {[{ href: localePath(lang), label: nav.home }, ...links].map((l) => (
               <li key={l.href}>

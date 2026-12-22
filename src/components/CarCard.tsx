@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { FaWhatsapp } from "react-icons/fa";
-import { LuFuel, LuGauge, LuSettings2 } from "react-icons/lu";
+import { LuFuel, LuGauge, LuMapPin, LuSettings2 } from "react-icons/lu";
 import { carHeading, formatFuel, formatKm, formatOwner, formatPriceShort, formatTransmission } from "@/lib/cars/format";
 import type { Car } from "@/lib/cars/types";
 import { localePath, type Locale } from "@/lib/i18n/config";
@@ -16,6 +16,11 @@ export function interestedMessage(car: Car, lang: Locale) {
     price: formatPriceShort(car.price, lang),
     url: `${SITE_URL}${localePath(lang, `/cars/${car.slug}`)}`,
   });
+}
+
+/** Listed in the last 7 days (as of the last site build). */
+function isNew(car: Car) {
+  return !!car.createdAt && Date.now() - new Date(car.createdAt).getTime() < 7 * 86_400_000;
 }
 
 export function StatusBadge({ status, lang }: { status: Car["status"]; lang: Locale }) {
@@ -43,7 +48,7 @@ export function CarCard({ car, lang, priority = false }: { car: Car; lang: Local
   const owner = formatOwner(car.owners, lang);
 
   return (
-    <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg">
+    <article className="group relative flex h-full flex-col overflow-hidden rounded-3xl border border-zinc-200 bg-white shadow-sm transition duration-500 ease-out hover:-translate-y-1.5 hover:border-zinc-300 hover:shadow-2xl hover:shadow-zinc-900/10">
       <div className="relative aspect-[4/3] overflow-hidden bg-zinc-100">
         <CarImage
           src={car.images[0]}
@@ -51,10 +56,16 @@ export function CarCard({ car, lang, priority = false }: { car: Car; lang: Local
           sizes="(min-width: 1280px) 300px, (min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
           priority={priority}
           placeholderLabel={d.car.noPhoto}
-          className="transition duration-500 group-hover:scale-105"
+          seed={car.id}
+          className="transition duration-700 ease-out group-hover:scale-110"
         />
         <div className="absolute top-3 left-3 flex gap-2">
           <StatusBadge status={car.status} lang={lang} />
+          {car.status === "available" && isNew(car) && (
+            <span className="rounded-full bg-brand-600 px-2.5 py-1 text-xs font-bold tracking-wide text-white uppercase shadow">
+              {d.cars.newBadge}
+            </span>
+          )}
         </div>
         {car.images.length > 1 && (
           <span className="absolute right-3 bottom-3 rounded-full bg-black/60 px-2 py-0.5 text-xs text-white">
@@ -70,7 +81,10 @@ export function CarCard({ car, lang, priority = false }: { car: Car; lang: Local
               {carHeading(car)}
             </Link>
           </h3>
-          {owner && <p className="text-sm text-zinc-500">{owner}</p>}
+          <p className="flex items-center gap-1 text-sm text-zinc-500">
+            <LuMapPin className="h-3.5 w-3.5" aria-hidden /> {d.cars.location}
+            {owner && <span>· {owner}</span>}
+          </p>
         </div>
 
         <ul className="flex flex-wrap gap-1.5">

@@ -115,7 +115,7 @@ export default async function CarPage({ params }: Props) {
     { icon: LuGauge, label: d.car.mileage, value: car.mileage },
     { icon: LuShieldCheck, label: d.car.insurance, value: formatMonthYear(car.insuranceUpto, lang) },
     { icon: LuCheck, label: d.car.color, value: car.color },
-    { icon: LuCheck, label: d.car.bodyType, value: car.bodyType },
+    { icon: LuCheck, label: d.car.bodyType, value: car.bodyType ? d.common.bodyTypes[car.bodyType] : null },
   ].filter((s) => s.value);
 
   const crumbs = [
@@ -159,7 +159,7 @@ export default async function CarPage({ params }: Props) {
               labels={{ prev: d.car.prev, next: d.car.next, photo: d.car.photo, noPhoto: d.car.noPhoto }}
             />
 
-            <section className="rounded-2xl border border-zinc-200 bg-white p-5 sm:p-6">
+            <section data-reveal className="rounded-3xl border border-zinc-200 bg-white p-5 sm:p-6">
               <h2 className="font-display text-xl font-semibold">{d.car.specs}</h2>
               <dl className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3">
                 {specs.map(({ icon: Icon, label, value }) => (
@@ -175,7 +175,7 @@ export default async function CarPage({ params }: Props) {
             </section>
 
             {highlights.length > 0 && (
-              <section className="rounded-2xl border border-zinc-200 bg-white p-5 sm:p-6">
+              <section data-reveal className="rounded-3xl border border-zinc-200 bg-white p-5 sm:p-6">
                 <h2 className="font-display text-xl font-semibold">{d.car.highlights}</h2>
                 <ul className="mt-4 grid gap-3 sm:grid-cols-2">
                   {highlights.map((point) => (
@@ -190,7 +190,7 @@ export default async function CarPage({ params }: Props) {
           </div>
 
           <aside className="lg:sticky lg:top-24 lg:self-start">
-            <div className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm sm:p-6">
+            <div className="animate-rise rounded-3xl border border-zinc-200 bg-white p-5 shadow-sm sm:p-6">
               <div className="flex items-start justify-between gap-3">
                 <h1 className="text-2xl leading-tight font-bold sm:text-3xl">{carHeading(car)}</h1>
                 <StatusBadge status={car.status} lang={lang} />
@@ -236,7 +236,7 @@ export default async function CarPage({ params }: Props) {
         </div>
 
         {similar.length > 0 && (
-          <section className="mt-14">
+          <section data-reveal className="mt-14">
             <h2 className="section-title">{d.car.similar}</h2>
             <ul className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
               {similar.map((c) => (

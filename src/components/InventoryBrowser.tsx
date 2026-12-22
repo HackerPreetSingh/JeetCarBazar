@@ -2,39 +2,48 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { FaWhatsapp } from "react-icons/fa";
-import { LuSearch, LuX } from "react-icons/lu";
-import { BRANDS } from "@/lib/cars/brands";
+import { LuSearch, LuSlidersHorizontal, LuX } from "react-icons/lu";
+import { BODY_TYPES, BRANDS } from "@/lib/cars/brands";
 import type { Car } from "@/lib/cars/types";
 import type { Locale } from "@/lib/i18n/config";
 import { fill, getDictionary } from "@/lib/i18n/dictionaries";
 import { whatsappLink } from "@/lib/site";
+import { BodyTypeIcon } from "./BodyTypeIcon";
 import { CarCard } from "./CarCard";
 
 type SortKey = "newest" | "priceAsc" | "priceDesc" | "yearDesc" | "kmAsc";
-type Filters = { q: string; brand: string; fuel: string; transmission: string; budget: string; sort: SortKey };
+type Filters = {
+  q: string;
+  brand: string;
+  body: string;
+  fuel: string;
+  transmission: string;
+  budget: string;
+  sort: SortKey;
+};
 
-const EMPTY: Filters = { q: "", brand: "", fuel: "", transmission: "", budget: "", sort: "newest" };
+const EMPTY: Filters = { q: "", brand: "", body: "", fuel: "", transmission: "", budget: "", sort: "newest" };
 const PAGE = 24;
+const URL_KEYS: Record<Exclude<keyof Filters, "sort">, string> = {
+  q: "q",
+  brand: "brand",
+  body: "body",
+  fuel: "fuel",
+  transmission: "gear",
+  budget: "budget",
+};
 
 function readUrl(): Filters {
   const p = new URLSearchParams(window.location.search);
-  return {
-    q: p.get("q") ?? "",
-    brand: p.get("brand") ?? "",
-    fuel: p.get("fuel") ?? "",
-    transmission: p.get("gear") ?? "",
-    budget: p.get("budget") ?? "",
-    sort: (p.get("sort") as SortKey) || "newest",
-  };
+  const f = { ...EMPTY };
+  for (const [key, param] of Object.entries(URL_KEYS) as [keyof typeof URL_KEYS, string][]) f[key] = p.get(param) ?? "";
+  f.sort = (p.get("sort") as SortKey) || "newest";
+  return f;
 }
 
 function writeUrl(f: Filters) {
   const p = new URLSearchParams();
-  if (f.q) p.set("q", f.q);
-  if (f.brand) p.set("brand", f.brand);
-  if (f.fuel) p.set("fuel", f.fuel);
-  if (f.transmission) p.set("gear", f.transmission);
-  if (f.budget) p.set("budget", f.budget);
+  for (const [key, param] of Object.entries(URL_KEYS) as [keyof typeof URL_KEYS, string][]) if (f[key]) p.set(param, f[key]);
   if (f.sort !== "newest") p.set("sort", f.sort);
   const qs = p.toString();
   window.history.replaceState(null, "", qs ? `?${qs}` : window.location.pathname);
@@ -48,13 +57,35 @@ const sorters: Record<SortKey, (a: Car, b: Car) => number> = {
   kmAsc: (a, b) => (a.kmDriven ?? Infinity) - (b.kmDriven ?? Infinity),
 };
 
+function matches(c: Car, f: Filters, skip?: keyof Filters) {
+  const q = f.q.trim().toLowerCase();
+  const [min, max] = f.budget ? f.budget.split("-").map((x) => (x ? Number(x) : null)) : [null, null];
+  return (
+    (skip === "q" || !q || `${c.year ?? ""} ${c.title}`.toLowerCase().includes(q)) &&
+    (skip === "brand" || !f.brand || c.brandKey === f.brand) &&
+    (skip === "body" || !f.body || c.bodyType === f.body) &&
+    (skip === "fuel" || !f.fuel || c.fuel === f.fuel) &&
+    (skip === "transmission" || !f.transmission || c.transmission === f.transmission) &&
+    (skip === "budget" ||
+      !f.budget ||
+      (c.price !== null && (min === null || c.price >= min) && (max === null || c.price < max)))
+  );
+}
+
 /** Search, filters and sorting over the cars already rendered on the server. */
 export function InventoryBrowser({ cars, lang }: { cars: Car[]; lang: Locale }) {
   const d = getDictionary(lang);
   const [f, setF] = useState<Filters>(EMPTY);
   const [limit, setLimit] = useState(PAGE);
+  const [sheetOpen, setSheetOpen] = useState(false);
 
   useEffect(() => setF(readUrl()), []);
+  useEffect(() => {
+    document.body.style.overflow = sheetOpen ? "hidden" : "";
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [sheetOpen]);
 
   const update = (patch: Partial<Filters>) => {
     const next = { ...f, ...patch };
@@ -62,97 +93,150 @@ export function InventoryBrowser({ cars, lang }: { cars: Car[]; lang: Locale }) 
     setLimit(PAGE);
     writeUrl(next);
   };
+  const toggle = (key: keyof Filters, value: string) => update({ [key]: f[key] === value ? "" : value });
 
-  const options = useMemo(() => {
+  const results = useMemo(() => cars.filter((c) => matches(c, f)).sort(sorters[f.sort] ?? sorters.newest), [cars, f]);
+
+  /** How many cars each option would show, given the other filters. */
+  const countFor = (key: keyof Filters, value: string) => cars.filter((c) => matches(c, { ...f, [key]: value }, undefined)).length;
+
+  const groups = useMemo(() => {
     const brandKeys = new Set(cars.map((c) => c.brandKey).filter(Boolean));
+    const uniq = (vals: (string | null)[]) => [...new Set(vals.filter((x): x is string => !!x))];
     return {
-      brands: BRANDS.filter((b) => brandKeys.has(b.key)),
-      fuels: [...new Set(cars.map((c) => c.fuel).filter((x): x is string => !!x))],
-      transmissions: [...new Set(cars.map((c) => c.transmission).filter((x): x is string => !!x))],
+      budget: Object.entries(d.cars.budgets).map(([value, label]) => ({ value, label })),
+      body: BODY_TYPES.filter((t) => cars.some((c) => c.bodyType === t)).map((t) => ({ value: t, label: d.common.bodyTypes[t] })),
+      brand: BRANDS.filter((b) => brandKeys.has(b.key)).map((b) => ({ value: b.key, label: b[lang] })),
+      fuel: uniq(cars.map((c) => c.fuel)).map((x) => ({ value: x, label: d.common.fuels[x] ?? x })),
+      transmission: uniq(cars.map((c) => c.transmission)).map((x) => ({ value: x, label: d.common.transmissions[x] ?? x })),
     };
-  }, [cars]);
+  }, [cars, d, lang]);
 
-  const results = useMemo(() => {
-    const q = f.q.trim().toLowerCase();
-    const [min, max] = f.budget ? f.budget.split("-").map((x) => (x ? Number(x) : null)) : [null, null];
-    return cars
-      .filter((c) => !q || `${c.year ?? ""} ${c.title}`.toLowerCase().includes(q))
-      .filter((c) => !f.brand || c.brandKey === f.brand)
-      .filter((c) => !f.fuel || c.fuel === f.fuel)
-      .filter((c) => !f.transmission || c.transmission === f.transmission)
-      .filter((c) => (min === null || (c.price ?? 0) >= min) && (max === null || (c.price !== null && c.price < max)))
-      .sort(sorters[f.sort] ?? sorters.newest);
-  }, [cars, f]);
+  const activeChips = (Object.keys(groups) as (keyof typeof groups)[])
+    .filter((k) => f[k])
+    .map((k) => ({ key: k, label: groups[k].find((o) => o.value === f[k])?.label ?? f[k] }));
+  const activeCount = activeChips.length + (f.q ? 1 : 0);
 
-  const active = f.q || f.brand || f.fuel || f.transmission || f.budget;
+  const panel = (
+    <div className="space-y-6">
+      <FilterGroup title={d.cars.budget}>
+        {groups.budget.map((o) => (
+          <Chip key={o.value} active={f.budget === o.value} onClick={() => toggle("budget", o.value)} count={countFor("budget", o.value)}>
+            {o.label}
+          </Chip>
+        ))}
+      </FilterGroup>
+      {groups.body.length > 0 && (
+        <FilterGroup title={d.cars.bodyType}>
+          {groups.body.map((o) => (
+            <Chip key={o.value} active={f.body === o.value} onClick={() => toggle("body", o.value)} count={countFor("body", o.value)}>
+              <BodyTypeIcon type={o.value as (typeof BODY_TYPES)[number]} className="h-4 w-8" /> {o.label}
+            </Chip>
+          ))}
+        </FilterGroup>
+      )}
+      {groups.brand.length > 0 && (
+        <FilterGroup title={d.cars.brand}>
+          {groups.brand.map((o) => (
+            <Chip key={o.value} active={f.brand === o.value} onClick={() => toggle("brand", o.value)} count={countFor("brand", o.value)}>
+              {o.label}
+            </Chip>
+          ))}
+        </FilterGroup>
+      )}
+      {groups.fuel.length > 1 && (
+        <FilterGroup title={d.cars.fuel}>
+          {groups.fuel.map((o) => (
+            <Chip key={o.value} active={f.fuel === o.value} onClick={() => toggle("fuel", o.value)} count={countFor("fuel", o.value)}>
+              {o.label}
+            </Chip>
+          ))}
+        </FilterGroup>
+      )}
+      {groups.transmission.length > 1 && (
+        <FilterGroup title={d.cars.transmission}>
+          {groups.transmission.map((o) => (
+            <Chip
+              key={o.value}
+              active={f.transmission === o.value}
+              onClick={() => toggle("transmission", o.value)}
+              count={countFor("transmission", o.value)}
+            >
+              {o.label}
+            </Chip>
+          ))}
+        </FilterGroup>
+      )}
+    </div>
+  );
 
   return (
-    <div className="space-y-6">
-      <div className="rounded-2xl border border-zinc-200 bg-white p-3 shadow-sm sm:p-4">
-        <div className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-6">
-          <label className="relative col-span-2">
-            <span className="sr-only">{d.cars.search}</span>
-            <LuSearch className="pointer-events-none absolute top-1/2 left-3 h-5 w-5 -translate-y-1/2 text-zinc-400" />
-            <input
-              type="search"
-              value={f.q}
-              onChange={(e) => update({ q: e.target.value })}
-              placeholder={d.cars.search}
-              className="field pl-10"
-            />
-          </label>
-          <Select label={d.cars.brand} value={f.brand} onChange={(brand) => update({ brand })}>
-            <option value="">{d.cars.allBrands}</option>
-            {options.brands.map((b) => (
-              <option key={b.key} value={b.key}>
-                {b[lang]}
-              </option>
-            ))}
-          </Select>
-          <Select label={d.cars.budget} value={f.budget} onChange={(budget) => update({ budget })}>
-            <option value="">{d.cars.anyBudget}</option>
-            {Object.entries(d.cars.budgets).map(([value, label]) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
-            ))}
-          </Select>
-          <Select label={d.cars.fuel} value={f.fuel} onChange={(fuel) => update({ fuel })}>
-            <option value="">{d.cars.allFuels}</option>
-            {options.fuels.map((x) => (
-              <option key={x} value={x}>
-                {d.common.fuels[x] ?? x}
-              </option>
-            ))}
-          </Select>
-          <Select label={d.cars.transmission} value={f.transmission} onChange={(transmission) => update({ transmission })}>
-            <option value="">{d.cars.allTransmissions}</option>
-            {options.transmissions.map((x) => (
-              <option key={x} value={x}>
-                {d.common.transmissions[x] ?? x}
-              </option>
-            ))}
-          </Select>
+    <div className="grid gap-8 lg:grid-cols-[17rem_1fr]">
+      {/* Desktop sidebar */}
+      <aside className="hidden lg:block">
+        <div className="sticky top-24 rounded-2xl border border-zinc-200 bg-white p-5">
+          <div className="mb-5 flex items-center justify-between">
+            <h2 className="font-display text-lg font-semibold">{d.cars.filters}</h2>
+            {activeCount > 0 && (
+              <button type="button" onClick={() => update({ ...EMPTY, sort: f.sort })} className="text-sm font-semibold text-brand-700 hover:underline">
+                {d.cars.clear}
+              </button>
+            )}
+          </div>
+          {panel}
         </div>
-      </div>
+      </aside>
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-zinc-600" aria-live="polite">
-          {fill(d.cars.showing, { shown: Math.min(limit, results.length), total: results.length })}
-        </p>
-        <div className="flex items-center gap-2">
-          {active && (
-            <button type="button" onClick={() => update({ ...EMPTY, sort: f.sort })} className="chip hover:bg-zinc-200">
-              <LuX className="h-4 w-4" /> {d.cars.clear}
+      <div className="min-w-0 space-y-5">
+        {/* Search + sort toolbar */}
+        <div className="sticky top-16 z-20 -mx-4 bg-zinc-50/95 px-4 py-2 backdrop-blur md:top-18 lg:static lg:mx-0 lg:bg-transparent lg:p-0">
+          <div className="flex gap-2">
+            <label className="relative flex-1">
+              <span className="sr-only">{d.cars.search}</span>
+              <LuSearch className="pointer-events-none absolute top-1/2 left-3 h-5 w-5 -translate-y-1/2 text-zinc-400" />
+              <input
+                type="search"
+                value={f.q}
+                onChange={(e) => update({ q: e.target.value })}
+                placeholder={d.cars.search}
+                className="field pl-10"
+              />
+            </label>
+            <button
+              type="button"
+              onClick={() => setSheetOpen(true)}
+              className="relative inline-flex items-center gap-2 rounded-xl border border-zinc-300 bg-white px-3 font-semibold lg:hidden"
+            >
+              <LuSlidersHorizontal className="h-5 w-5" aria-hidden />
+              <span className="hidden sm:inline">{d.cars.filters}</span>
+              {activeCount > 0 && (
+                <span className="absolute -top-2 -right-2 flex h-5 w-5 items-center justify-center rounded-full bg-brand-600 text-xs text-white">
+                  {activeCount}
+                </span>
+              )}
             </button>
-          )}
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="text-zinc-600" aria-live="polite">
+              {fill(d.cars.showing, { shown: Math.min(limit, results.length), total: results.length })}
+            </p>
+            {activeChips.map((chip) => (
+              <button
+                key={chip.key}
+                type="button"
+                onClick={() => update({ [chip.key]: "" })}
+                className="inline-flex items-center gap-1 rounded-full bg-brand-50 px-3 py-1 text-sm font-medium text-brand-700 hover:bg-brand-100"
+              >
+                {chip.label} <LuX className="h-3.5 w-3.5" aria-label={d.cars.clear} />
+              </button>
+            ))}
+          </div>
           <label className="flex items-center gap-2 text-sm text-zinc-600">
             {d.cars.sort}
-            <select
-              value={f.sort}
-              onChange={(e) => update({ sort: e.target.value as SortKey })}
-              className="field !w-auto !py-1.5 text-sm"
-            >
+            <select value={f.sort} onChange={(e) => update({ sort: e.target.value as SortKey })} className="field !w-auto !py-1.5 text-sm">
               {Object.entries(d.cars.sorts).map(([value, label]) => (
                 <option key={value} value={value}>
                   {label}
@@ -161,55 +245,98 @@ export function InventoryBrowser({ cars, lang }: { cars: Car[]; lang: Locale }) 
             </select>
           </label>
         </div>
+
+        {results.length ? (
+          <>
+            <ul className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+              {results.slice(0, limit).map((car, i) => (
+                <li key={car.id}>
+                  <CarCard car={car} lang={lang} priority={i < 3} />
+                </li>
+              ))}
+            </ul>
+            {results.length > limit && (
+              <div className="text-center">
+                <button type="button" onClick={() => setLimit((l) => l + PAGE)} className="btn btn-outline">
+                  {d.cars.showMore}
+                </button>
+              </div>
+            )}
+          </>
+        ) : (
+          <div className="rounded-2xl border border-dashed border-zinc-300 bg-white p-10 text-center">
+            <p className="font-display text-xl font-semibold">{d.cars.noResults}</p>
+            <p className="mt-2 text-zinc-600">{d.cars.noResultsHint}</p>
+            <div className="mt-6 flex flex-wrap justify-center gap-3">
+              {activeCount > 0 && (
+                <button type="button" onClick={() => update({ ...EMPTY, sort: f.sort })} className="btn btn-outline">
+                  {d.cars.clear}
+                </button>
+              )}
+              <a href={whatsappLink(d.cars.wantMessage)} target="_blank" rel="noopener" className="btn btn-whatsapp">
+                <FaWhatsapp className="h-5 w-5" /> {d.cars.askOnWhatsapp}
+              </a>
+            </div>
+          </div>
+        )}
       </div>
 
-      {results.length ? (
-        <>
-          <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {results.slice(0, limit).map((car, i) => (
-              <li key={car.id}>
-                <CarCard car={car} lang={lang} priority={i < 4} />
-              </li>
-            ))}
-          </ul>
-          {results.length > limit && (
-            <div className="text-center">
-              <button type="button" onClick={() => setLimit((l) => l + PAGE)} className="btn btn-outline">
-                {d.cars.showMore}
-              </button>
-            </div>
-          )}
-        </>
-      ) : (
-        <div className="rounded-2xl border border-dashed border-zinc-300 bg-cream p-10 text-center">
-          <p className="font-display text-xl font-semibold">{d.cars.noResults}</p>
-          <p className="mt-2 text-zinc-600">{d.cars.noResultsHint}</p>
-          <a href={whatsappLink(d.cars.wantMessage)} target="_blank" rel="noopener" className="btn btn-whatsapp mt-6">
-            <FaWhatsapp className="h-5 w-5" /> {d.cars.askOnWhatsapp}
-          </a>
+      {/* Phone filter sheet */}
+      {sheetOpen && (
+        <div className="fixed inset-0 z-50 flex flex-col bg-white lg:hidden" role="dialog" aria-modal="true" aria-label={d.cars.filters}>
+          <div className="flex items-center justify-between border-b border-zinc-200 px-4 py-3">
+            <h2 className="font-display text-lg font-semibold">{d.cars.filters}</h2>
+            <button type="button" onClick={() => setSheetOpen(false)} aria-label={d.nav.close} className="rounded-full p-2 hover:bg-zinc-100">
+              <LuX className="h-6 w-6" />
+            </button>
+          </div>
+          <div className="flex-1 overflow-y-auto p-4">{panel}</div>
+          <div className="grid grid-cols-[auto_1fr] gap-3 border-t border-zinc-200 p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+            <button type="button" onClick={() => update({ ...EMPTY, sort: f.sort })} className="btn btn-outline">
+              {d.cars.clear}
+            </button>
+            <button type="button" onClick={() => setSheetOpen(false)} className="btn btn-primary">
+              {fill(d.cars.showResults, { count: results.length })}
+            </button>
+          </div>
         </div>
       )}
     </div>
   );
 }
 
-function Select({
-  label,
-  value,
-  onChange,
+function FilterGroup({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <fieldset>
+      <legend className="mb-2.5 text-sm font-semibold tracking-wide text-zinc-500 uppercase">{title}</legend>
+      <div className="flex flex-wrap gap-2">{children}</div>
+    </fieldset>
+  );
+}
+
+function Chip({
+  active,
+  onClick,
+  count,
   children,
 }: {
-  label: string;
-  value: string;
-  onChange: (v: string) => void;
+  active: boolean;
+  onClick: () => void;
+  count: number;
   children: React.ReactNode;
 }) {
   return (
-    <label>
-      <span className="sr-only">{label}</span>
-      <select value={value} onChange={(e) => onChange(e.target.value)} className="field" aria-label={label}>
-        {children}
-      </select>
-    </label>
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={active}
+      disabled={!active && count === 0}
+      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-40 ${
+        active ? "border-brand-600 bg-brand-600 text-white" : "border-zinc-300 bg-white text-zinc-700 hover:border-ink"
+      }`}
+    >
+      {children}
+      <span className={`text-xs ${active ? "text-white/80" : "text-zinc-400"}`}>{count}</span>
+    </button>
   );
 }

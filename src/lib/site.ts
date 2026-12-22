@@ -39,6 +39,11 @@ export const business = {
   ],
   yearsInBusiness: 30,
   carsSold: 5000,
+  /**
+   * TODO: Google Search Console → HTML tag method → only the content="…" value.
+   * (Or set NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION as a Cloudflare build variable.)
+   */
+  googleSiteVerification: "",
   /** TODO: the "Share" link of the Google Business Profile once it exists. */
   googleMapsUrl: "",
   /** Other places the business is listed. Same name/address/phone everywhere helps local SEO. */
@@ -49,6 +54,12 @@ export const business = {
     instagram: "",
     youtube: "",
   },
+  /**
+   * Real photos of the shop, yard and happy customers. Put the files in public/gallery/
+   * and list them here; a "Our yard" section appears on the home page automatically.
+   * e.g. { src: "/gallery/signboard.jpg", alt: "Jeet Car Bazar signboard", altHi: "जीत कार बाज़ार का बोर्ड" }
+   */
+  gallery: [] as { src: string; alt: string; altHi: string }[],
   cloudinaryCloudName: process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME || "dmow95gmh",
 };
 

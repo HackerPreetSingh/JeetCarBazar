@@ -21,7 +21,8 @@ export interface Car {
   price: number | null;
   insuranceUpto: string | null;
   color: string | null;
-  bodyType: string | null;
+  /** hatchback | sedan | suv | muv – from the admin app, or guessed from the model name. */
+  bodyType: "hatchback" | "sedan" | "suv" | "muv" | null;
   description: string[];
   descriptionHi: string[];
   images: string[];
