@@ -8,7 +8,7 @@
  *
  * Optional fields left empty are simply not shown and not sent to Google.
  */
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://jeet-car-bazar.jeetcarbazar1313.workers.dev").replace(/\/$/, "");
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://jeet.car-bazar.workers.dev").replace(/\/$/, "");
 
 export const business = {
   name: "Jeet Car Bazar",
@@ -60,7 +60,7 @@ export const business = {
    * e.g. { src: "/gallery/signboard.jpg", alt: "Jeet Car Bazar signboard", altHi: "जीत कार बाज़ार का बोर्ड" }
    */
   gallery: [] as { src: string; alt: string; altHi: string }[],
-  cloudinaryCloudName: process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME || "dmow95gmh",
+  cloudinaryCloudName: process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME || "ka58qdex",
 };
 
 export function formatPhone(e164: string) {

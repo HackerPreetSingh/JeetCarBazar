@@ -1,7 +1,8 @@
 // Cloudflare Workers config: serve the static site that `npm run build` writes to out/.
 // No server code runs, so every request is a free static-asset request.
 {
-  "name": "jeet-car-bazar",
+  // Must match the Worker's name in Cloudflare (address: <name>.<account>.workers.dev).
+  "name": "jeet",
   "compatibility_date": "2026-12-01",
   "assets": {
     "directory": "./out",

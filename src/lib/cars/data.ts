@@ -12,8 +12,11 @@ import type { Car } from "./types";
  * The admin app triggers a rebuild after every change; a daily scheduled
  * rebuild is the safety net (see .github/workflows/rebuild.yml).
  */
-const PROJECT_ID = process.env.FIREBASE_PROJECT_ID || "jeet-car-bazar-13";
+const PROJECT_ID = process.env.FIREBASE_PROJECT_ID || "jeet-car-bazar-admin";
 const COLLECTION = process.env.FIREBASE_CARS_COLLECTION || "cars";
+// Private data (final price, reg. no., seller) lives in cars_private, which is locked
+// by Firestore rules. The website must never try to read it.
+if (/private/i.test(COLLECTION)) throw new Error(`Refusing to read private collection "${COLLECTION}"`);
 
 /** Only these fields are fetched. Anything else on the document stays on the server. */
 const PUBLIC_FIELDS = [
