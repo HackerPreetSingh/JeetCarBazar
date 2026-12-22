@@ -4,7 +4,7 @@ Copy everything below the line into the coding assistant working on the admin ap
 
 ---
 
-You are working on the **Jeet Car Bazar admin app**, a Flutter app used by the owner of a small used-car dealership in Bareilly, India (Manjeet Singh) to add and manage the cars shown on the website. He is not technical and is more comfortable in **Hindi** than English. The app writes car data to **Firebase Firestore** (`cars` collection, project `jeet-car-bazar-13`) and uploads photos to **Cloudinary** (cloud name `dmow95gmh`).
+You are working on the **Jeet Car Bazar admin app**, a Flutter app used by the owner of a small used-car dealership in Bareilly, India (Manjeet Singh) to add and manage the cars shown on the website. He is not technical and is more comfortable in **Hindi** than English. The app writes car data to **Firebase Firestore** (`cars` collection, project `jeet-car-bazar-admin`) and uploads photos to **Cloudinary** (cloud name `ka58qdex`).
 
 The public website (Next.js) has just been rebuilt. It is a static site hosted free on Cloudflare (Workers static assets). Every time it is **built**, it reads the `cars` collection, so a separate SEO page exists for every car, in Hindi and English. The website only changes when it is rebuilt, which takes about 1–2 minutes. Please upgrade the admin app to match. First read the existing code and tell me what it does today. Then make the changes below in small, reviewable steps, explaining each one.
 
@@ -94,7 +94,7 @@ service cloud.firestore {
 The website is rebuilt by calling a Cloudflare Workers Builds **deploy hook**:
 
 ```
-POST <the deploy hook URL copied from Cloudflare → jeet-car-bazar → Settings → Build → Deploy Hooks>
+POST <the deploy hook URL copied from Cloudflare → Workers & Pages → jeet → Settings → Build → Deploy Hooks>
 (no body, no headers)
 ```
 
@@ -128,7 +128,7 @@ POST <the deploy hook URL copied from Cloudflare → jeet-car-bazar → Settings
   - description as a list of short points with add/remove buttons
   - private section (final price, reg no, seller) clearly marked "सिर्फ़ आपके लिए / Only visible to you"
   - validation messages in Hindi
-- **Share to WhatsApp** button on each car. It opens WhatsApp with a message and the car's website link, `https://jeet-car-bazar.jeetcarbazar1313.workers.dev/hi/cars/<docId>`. The website forwards a bare ID to the full SEO URL. The link only works once the rebuild after saving that car has finished, so show the button for cars saved more than 2 minutes ago.
+- **Share to WhatsApp** button on each car. It opens WhatsApp with a message and the car's website link, `https://jeet.car-bazar.workers.dev/hi/cars/<docId>`. The website answers a bare ID with a 301 redirect to the full SEO URL, so WhatsApp previews show the car. The link only works once the rebuild after saving that car has finished, so show the button for cars saved more than 2 minutes ago.
 - Firestore offline persistence is on by default on Android. Keep it, but don't build extra sync UI.
 - Pull to refresh, and empty states with a big "+ नई कार जोड़ें / Add car" button.
 

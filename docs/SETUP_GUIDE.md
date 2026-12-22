@@ -14,17 +14,17 @@ Everything below is free and needs no credit card.
 
 ## 1. Put the website on Cloudflare (Workers, static assets)
 
-The project already exists: **jeet-car-bazar** → **https://jeet-car-bazar.jeetcarbazar1313.workers.dev**. The repo has a [wrangler.jsonc](../wrangler.jsonc) that tells Cloudflare to serve the static `out/` folder. No server code runs, so every visit is free.
+The project already exists, in the business owner's Cloudflare account: Worker **jeet** → **https://jeet.car-bazar.workers.dev**. The repo has a [wrangler.jsonc](../wrangler.jsonc) that tells Cloudflare to serve the static `out/` folder. No server code runs, so every visit is free.
 
 1. Push the new code to `main` on GitHub (the `redesign-v2` work).
-2. In Cloudflare, open **Workers & Pages → jeet-car-bazar → Settings → Build** and check:
+2. In Cloudflare, open **Workers & Pages → jeet → Settings → Build** and check:
    - Git repository: `HackerPreetSingh/JeetCarBazar`, branch `main`
    - **Build command:** `npm run build`
    - **Deploy command:** `npx wrangler deploy`
    - Root directory: `/` (empty)
 3. Still under **Settings → Build**, find **Variables and secrets** (the *build* variables, not the runtime "Variables and Secrets" further up). Add:
    - `NODE_VERSION` = `22`
-   - `NEXT_PUBLIC_SITE_URL` = `https://jeet-car-bazar.jeetcarbazar1313.workers.dev`
+   - `NEXT_PUBLIC_SITE_URL` = `https://jeet.car-bazar.workers.dev` (optional: this is already the default in the code)
 
    The site reads these while it is being **built**. Runtime variables can't be seen at that moment.
 4. Remove those two variables from the runtime **Settings → Variables and Secrets** section if you added them there. They do nothing at runtime.
@@ -36,7 +36,7 @@ The project already exists: **jeet-car-bazar** → **https://jeet-car-bazar.jeet
 
 From now on, every push to `main` and every save in the admin app rebuilds the site automatically.
 
-> **Shorter address (optional).** The middle part (`jeetcarbazar1313`) is your account's workers.dev subdomain. You can change it once under **Workers & Pages → Account details → Subdomain → Change**, e.g. to `jeetcarbazar` → `jeet-car-bazar.jeetcarbazar.workers.dev`. If you do, update `NEXT_PUBLIC_SITE_URL` and rebuild.
+> **Changing the address.** It is `<worker name>.<account subdomain>.workers.dev`. The account subdomain (`car-bazar`) is managed on the **Workers & Pages** overview page (Domains tab). If the Worker name or the subdomain ever changes, update `name` in [wrangler.jsonc](../wrangler.jsonc) (it must match the Worker name), `SITE_URL` in `src/lib/site.ts`, and `NEXT_PUBLIC_SITE_URL`, then rebuild.
 >
 > **A custom domain later?** A free address ranks fine for local searches, because the Google Business Profile matters much more. If you ever buy `jeetcarbazar.in` (about ₹500–800 a year), connect it under **Settings → Domains & Routes** and change `NEXT_PUBLIC_SITE_URL`.
 
@@ -59,7 +59,7 @@ Search **"Jeet Car Bazar Bareilly"** in the Google Maps app.
    `Near Chandralok Hospital, Satellite Bus Stand, Pilibhit Bypass Road, Bareilly, Uttar Pradesh 243006`
    Then drag the pin onto the exact shop entrance.
 5. **Do you also serve customers outside this location?** Optional. Add *Bareilly*.
-6. **Phone:** `093589 65000`. **Website:** `https://jeet-car-bazar.jeetcarbazar1313.workers.dev`
+6. **Phone:** `093589 65000`. **Website:** `https://jeet.car-bazar.workers.dev`
 7. **Verify.** Google decides the method. It is usually a **short video**, recorded in one go:
    - start outside with the **signboard** and the road visible;
    - walk into the yard and show the cars;
@@ -98,9 +98,9 @@ They go into `geo` in [src/lib/site.ts](../src/lib/site.ts). The map on the webs
 
 ## 4. Google Search Console (tells Google the site exists)
 
-1. Go to <https://search.google.com/search-console> → **Add property → URL prefix** → `https://jeet-car-bazar.jeetcarbazar1313.workers.dev/`
+1. Go to <https://search.google.com/search-console> → **Add property → URL prefix** → `https://jeet.car-bazar.workers.dev/`
 2. Choose **HTML tag**. Copy only the `content="…"` value.
-3. In Cloudflare: **jeet-car-bazar → Settings → Build → Variables and secrets** → add `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` = that value → start a new build.
+3. In Cloudflare: **jeet → Settings → Build → Variables and secrets** → add `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` = that value → start a new build.
 4. Back in Search Console, click **Verify**.
 5. Open **Sitemaps** → submit `sitemap.xml`.
 6. Optional: use **URL inspection → Request indexing** on `/hi` and `/en` to speed things up.
