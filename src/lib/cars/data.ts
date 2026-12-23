@@ -1,4 +1,11 @@
-import { cache } from "react";
+import { decodeFields, firestoreGet, isDocumentNotFound, once, type FsDocument } from "@/lib/firestore";
+import {
+  applyDisplaySettings,
+  displaySettingsFromFixture,
+  parseDisplaySettings,
+  SHOW_EVERYTHING,
+  type DisplaySettings,
+} from "@/lib/settings";
 import { normalizeCar } from "./normalize";
 import { sampleCars } from "./sample";
 import type { Car } from "./types";
@@ -8,11 +15,11 @@ import type { Car } from "./types";
  *  - Google sees every car in the HTML (good for SEO),
  *  - the visitor's phone doesn't download the Firebase SDK (faster),
  *  - private fields (finalPrice, regNo) are never even requested.
+ * The owner's display settings (settings/website) are applied straight away.
  *
  * The admin app triggers a rebuild after every change; a daily scheduled
  * rebuild is the safety net (see .github/workflows/rebuild.yml).
  */
-const PROJECT_ID = process.env.FIREBASE_PROJECT_ID || "jeet-car-bazar-admin";
 const COLLECTION = process.env.FIREBASE_CARS_COLLECTION || "cars";
 // Private data (final price, reg. no., seller) lives in cars_private, which is locked
 // by Firestore rules. The website must never try to read it.
@@ -28,50 +35,19 @@ const PUBLIC_FIELDS = [
   "status", "sold", "booked", "featured", "createdAt", "updatedAt",
 ];
 
-type FsValue = {
-  stringValue?: string;
-  integerValue?: string;
-  doubleValue?: number;
-  booleanValue?: boolean;
-  timestampValue?: string;
-  nullValue?: null;
-  arrayValue?: { values?: FsValue[] };
-  mapValue?: { fields?: Record<string, FsValue> };
-  referenceValue?: string;
-};
-
-type FsDocument = { name: string; fields?: Record<string, FsValue>; createTime?: string; updateTime?: string };
-
-function decode(v: FsValue): unknown {
-  if (v.stringValue !== undefined) return v.stringValue;
-  if (v.integerValue !== undefined) return Number(v.integerValue);
-  if (v.doubleValue !== undefined) return v.doubleValue;
-  if (v.booleanValue !== undefined) return v.booleanValue;
-  if (v.timestampValue !== undefined) return v.timestampValue;
-  if (v.arrayValue !== undefined) return (v.arrayValue.values ?? []).map(decode);
-  if (v.mapValue !== undefined) return decodeFields(v.mapValue.fields ?? {});
-  if (v.referenceValue !== undefined) return v.referenceValue;
-  return null;
-}
-
-function decodeFields(fields: Record<string, FsValue>) {
-  return Object.fromEntries(Object.entries(fields).map(([k, v]) => [k, decode(v)]));
-}
-
-async function fetchFromFirestore(): Promise<Car[]> {
-  const base = `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents/${COLLECTION}`;
+async function fetchCarsFromFirestore(): Promise<Car[]> {
   const docs: FsDocument[] = [];
   let pageToken: string | undefined;
   do {
     const params = new URLSearchParams({ pageSize: "300" });
     PUBLIC_FIELDS.forEach((f) => params.append("mask.fieldPaths", f));
     if (pageToken) params.set("pageToken", pageToken);
-    const res = await fetch(`${base}?${params}`, { cache: "force-cache" });
+    const { status, json } = await firestoreGet(COLLECTION, params);
     // Throwing fails the build, so the previous good version of the site stays online.
-    if (!res.ok) throw new Error(`Firestore ${res.status}: ${await res.text()}`);
-    const json = (await res.json()) as { documents?: FsDocument[]; nextPageToken?: string };
-    docs.push(...(json.documents ?? []));
-    pageToken = json.nextPageToken;
+    if (status !== 200) throw new Error(`Firestore ${COLLECTION}: HTTP ${status} ${JSON.stringify(json)}`);
+    const page = json as { documents?: FsDocument[]; nextPageToken?: string };
+    docs.push(...(page.documents ?? []));
+    pageToken = page.nextPageToken;
   } while (pageToken);
 
   return docs.map((d) =>
@@ -82,23 +58,44 @@ async function fetchFromFirestore(): Promise<Car[]> {
   );
 }
 
+/**
+ * The owner's display settings. Missing document = show everything.
+ * Any other failure fails the build, so hidden data is never published by mistake.
+ * DISPLAY_SETTINGS (fixture name or JSON) overrides it for tests and local previews.
+ */
+export const getDisplaySettings = once(async (): Promise<DisplaySettings> => {
+  if (process.env.DISPLAY_SETTINGS) return displaySettingsFromFixture(process.env.DISPLAY_SETTINGS);
+  if (process.env.USE_SAMPLE_CARS) return SHOW_EVERYTHING; // local previews don't touch the real database
+  const { status, json } = await firestoreGet("settings/website");
+  if (isDocumentNotFound(status, json)) return SHOW_EVERYTHING;
+  if (status !== 200) throw new Error(`Firestore settings/website: HTTP ${status} ${JSON.stringify(json)}`);
+  return parseDisplaySettings(decodeFields((json as FsDocument).fields ?? {}));
+});
+
+/** Every car as stored, before display settings. Only for redirects of hidden sold cars. */
+const getRawCars = once(async (): Promise<Car[]> => {
+  // USE_SAMPLE_CARS: "true" (example stock), "empty" (no cars), "sold-only" – for local testing only.
+  const mode = process.env.USE_SAMPLE_CARS;
+  if (mode === "true") return sampleCars();
+  if (mode === "empty") return [];
+  if (mode === "sold-only") return sampleCars().map((c) => ({ ...c, status: "sold" as const }));
+  return fetchCarsFromFirestore();
+});
+
 const newestFirst = (a: Car, b: Car) =>
   Number(b.featured) - Number(a.featured) || (b.createdAt ?? "").localeCompare(a.createdAt ?? "");
 
-/** Every listing including sold ones, newest first. Deduplicated per request. */
-export const getAllCars = cache(async (): Promise<Car[]> => {
-  // USE_SAMPLE_CARS: "true" (example stock), "empty" (no cars), "sold-only" – for local testing only.
-  const mode = process.env.USE_SAMPLE_CARS;
-  const cars =
-    mode === "true"
-      ? sampleCars()
-      : mode === "empty"
-        ? []
-        : mode === "sold-only"
-          ? sampleCars().map((c) => ({ ...c, status: "sold" as const }))
-          : await fetchFromFirestore();
-  return cars.sort(newestFirst);
+/** Every listing the site may show (sold ones only if soldCars is on), hidden fields removed, newest first. */
+export const getAllCars = once(async (): Promise<Car[]> => {
+  const [cars, show] = await Promise.all([getRawCars(), getDisplaySettings()]);
+  return applyDisplaySettings(cars, show).sort(newestFirst);
 });
+
+/** Sold cars that are hidden by soldCars=false: their old URLs redirect to the listing. */
+export async function getHiddenSoldCars(): Promise<Car[]> {
+  const [cars, show] = await Promise.all([getRawCars(), getDisplaySettings()]);
+  return show.soldCars ? [] : cars.filter((c) => c.status === "sold");
+}
 
 /** Cars a customer can still buy (available + booked). */
 export async function getStockCars() {
