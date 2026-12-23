@@ -10,14 +10,14 @@ const POPULAR = ["maruti-suzuki", "hyundai", "tata", "mahindra", "toyota"];
  * Plain HTML search form: works without JavaScript and lands on /cars with the
  * filters in the URL, which the inventory page reads.
  */
-export function HeroSearch({ lang }: { lang: Locale }) {
+export function HeroSearch({ lang, show }: { lang: Locale; show: { price: boolean; bodyType: boolean } }) {
   const d = getDictionary(lang);
   const field =
     "w-full appearance-none rounded-xl border-0 bg-zinc-100 px-4 py-3.5 text-base font-medium text-ink focus:ring-2 focus:ring-brand-600 focus:outline-none";
   return (
     <div className="rounded-3xl bg-white p-4 shadow-xl ring-1 shadow-brand-900/5 ring-zinc-200/70 sm:p-5">
       <p className="mb-3 font-display font-semibold text-ink">{d.home.searchTitle}</p>
-      <form action={localePath(lang, "/cars")} method="get" className="grid gap-2.5 sm:grid-cols-[1fr_1fr_1fr_auto]">
+      <form action={localePath(lang, "/cars")} method="get" className="grid gap-2.5 sm:flex [&>label]:sm:flex-1">
         <label>
           <span className="sr-only">{d.cars.brand}</span>
           <select name="brand" defaultValue="" className={field}>
@@ -29,28 +29,32 @@ export function HeroSearch({ lang }: { lang: Locale }) {
             ))}
           </select>
         </label>
-        <label>
-          <span className="sr-only">{d.cars.budget}</span>
-          <select name="budget" defaultValue="" className={field}>
-            <option value="">{d.cars.anyBudget}</option>
-            {Object.entries(d.cars.budgets).map(([value, label]) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          <span className="sr-only">{d.cars.bodyType}</span>
-          <select name="body" defaultValue="" className={field}>
-            <option value="">{d.cars.anyBody}</option>
-            {BODY_TYPES.map((t) => (
-              <option key={t} value={t}>
-                {d.common.bodyTypes[t]}
-              </option>
-            ))}
-          </select>
-        </label>
+        {show.price && (
+          <label>
+            <span className="sr-only">{d.cars.budget}</span>
+            <select name="budget" defaultValue="" className={field}>
+              <option value="">{d.cars.anyBudget}</option>
+              {Object.entries(d.cars.budgets).map(([value, label]) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+        {show.bodyType && (
+          <label>
+            <span className="sr-only">{d.cars.bodyType}</span>
+            <select name="body" defaultValue="" className={field}>
+              <option value="">{d.cars.anyBody}</option>
+              {BODY_TYPES.map((t) => (
+                <option key={t} value={t}>
+                  {d.common.bodyTypes[t]}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
         <button type="submit" className="btn btn-primary !rounded-xl !py-3.5 text-lg">
           <LuSearch className="h-5 w-5" aria-hidden /> {d.home.searchCta}
         </button>

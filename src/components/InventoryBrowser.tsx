@@ -73,13 +73,32 @@ function matches(c: Car, f: Filters, skip?: keyof Filters) {
 }
 
 /** Search, filters and sorting over the cars already rendered on the server. */
-export function InventoryBrowser({ cars, lang }: { cars: Car[]; lang: Locale }) {
+/** Which price/km controls to offer, from the owner's display settings. Other filters follow the data. */
+export type BrowserShow = { price: boolean; km: boolean };
+
+const SORT_NEEDS: Partial<Record<SortKey, keyof BrowserShow>> = { priceAsc: "price", priceDesc: "price", kmAsc: "km" };
+
+export function InventoryBrowser({ cars, lang, show }: { cars: Car[]; lang: Locale; show: BrowserShow }) {
   const d = getDictionary(lang);
   const [f, setF] = useState<Filters>(EMPTY);
   const [limit, setLimit] = useState(PAGE);
   const [sheetOpen, setSheetOpen] = useState(false);
 
-  useEffect(() => setF(readUrl()), []);
+  // Filters from a shared link are dropped if that option isn't offered (e.g. ?budget= when prices are hidden).
+  useEffect(() => {
+    const f = readUrl();
+    const offered = (key: keyof typeof groups, value: string) => !value || groups[key].some((o) => o.value === value);
+    setF({
+      ...f,
+      budget: offered("budget", f.budget) ? f.budget : "",
+      body: offered("body", f.body) ? f.body : "",
+      brand: offered("brand", f.brand) ? f.brand : "",
+      fuel: offered("fuel", f.fuel) ? f.fuel : "",
+      transmission: offered("transmission", f.transmission) ? f.transmission : "",
+      sort: sortOptions.some(([k]) => k === f.sort) ? f.sort : "newest",
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- read the URL once, after the first render
+  }, []);
   useEffect(() => {
     document.body.style.overflow = sheetOpen ? "hidden" : "";
     return () => {
@@ -104,13 +123,18 @@ export function InventoryBrowser({ cars, lang }: { cars: Car[]; lang: Locale }) 
     const brandKeys = new Set(cars.map((c) => c.brandKey).filter(Boolean));
     const uniq = (vals: (string | null)[]) => [...new Set(vals.filter((x): x is string => !!x))];
     return {
-      budget: Object.entries(d.cars.budgets).map(([value, label]) => ({ value, label })),
+      budget: show.price ? Object.entries(d.cars.budgets).map(([value, label]) => ({ value, label })) : [],
       body: BODY_TYPES.filter((t) => cars.some((c) => c.bodyType === t)).map((t) => ({ value: t, label: d.common.bodyTypes[t] })),
       brand: BRANDS.filter((b) => brandKeys.has(b.key)).map((b) => ({ value: b.key, label: b[lang] })),
       fuel: uniq(cars.map((c) => c.fuel)).map((x) => ({ value: x, label: d.common.fuels[x] ?? x })),
       transmission: uniq(cars.map((c) => c.transmission)).map((x) => ({ value: x, label: d.common.transmissions[x] ?? x })),
     };
-  }, [cars, d, lang]);
+  }, [cars, d, lang, show.price]);
+
+  const sortOptions = (Object.entries(d.cars.sorts) as [SortKey, string][]).filter(([key]) => {
+    const needs = SORT_NEEDS[key];
+    return !needs || show[needs];
+  });
 
   const activeChips = (Object.keys(groups) as (keyof typeof groups)[])
     .filter((k) => f[k])
@@ -119,13 +143,15 @@ export function InventoryBrowser({ cars, lang }: { cars: Car[]; lang: Locale }) 
 
   const panel = (
     <div className="space-y-6">
-      <FilterGroup title={d.cars.budget}>
-        {groups.budget.map((o) => (
-          <Chip key={o.value} active={f.budget === o.value} onClick={() => toggle("budget", o.value)} count={countFor("budget", o.value)}>
-            {o.label}
-          </Chip>
-        ))}
-      </FilterGroup>
+      {groups.budget.length > 0 && (
+        <FilterGroup title={d.cars.budget}>
+          {groups.budget.map((o) => (
+            <Chip key={o.value} active={f.budget === o.value} onClick={() => toggle("budget", o.value)} count={countFor("budget", o.value)}>
+              {o.label}
+            </Chip>
+          ))}
+        </FilterGroup>
+      )}
       {groups.body.length > 0 && (
         <FilterGroup title={d.cars.bodyType}>
           {groups.body.map((o) => (
@@ -237,7 +263,7 @@ export function InventoryBrowser({ cars, lang }: { cars: Car[]; lang: Locale }) 
           <label className="flex items-center gap-2 text-sm text-zinc-600">
             {d.cars.sort}
             <select value={f.sort} onChange={(e) => update({ sort: e.target.value as SortKey })} className="field !w-auto !py-1.5 text-sm">
-              {Object.entries(d.cars.sorts).map(([value, label]) => (
+              {sortOptions.map(([value, label]) => (
                 <option key={value} value={value}>
                   {label}
                 </option>

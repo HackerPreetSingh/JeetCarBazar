@@ -3,8 +3,8 @@ import { notFound } from "next/navigation";
 import { EmptyStock } from "@/components/EmptyStock";
 import { InventoryBrowser } from "@/components/InventoryBrowser";
 import { JsonLd } from "@/components/JsonLd";
-import { getStockCars } from "@/lib/cars/data";
-import { carHeading } from "@/lib/cars/format";
+import { getDisplaySettings, getStockCars } from "@/lib/cars/data";
+import { carHeading, listingDetails } from "@/lib/cars/format";
 import { alternates, isLocale, localePath } from "@/lib/i18n/config";
 import { fill, getDictionary } from "@/lib/i18n/dictionaries";
 import { breadcrumbJsonLd } from "@/lib/seo";
@@ -16,10 +16,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { lang } = await params;
   if (!isLocale(lang)) return {};
   const d = getDictionary(lang);
-  const count = (await getStockCars()).length;
+  const [count, show] = await Promise.all([getStockCars().then((c) => c.length), getDisplaySettings()]);
   return {
     title: { absolute: fill(d.meta.carsTitle, { count }) },
-    description: fill(d.meta.carsDescription, { count }),
+    description: fill(d.meta.carsDescription, { count, details: listingDetails(show, lang) }),
     alternates: alternates(lang, "/cars"),
   };
 }
@@ -28,7 +28,7 @@ export default async function CarsPage({ params }: Props) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
   const d = getDictionary(lang);
-  const cars = await getStockCars();
+  const [cars, show] = await Promise.all([getStockCars(), getDisplaySettings()]);
 
   return (
     <div className="bg-zinc-50">
@@ -37,7 +37,7 @@ export default async function CarsPage({ params }: Props) {
           <h1 className="text-3xl font-extrabold sm:text-4xl">{d.cars.title}</h1>
           <p className="mt-2 text-lg text-zinc-600">{fill(d.cars.subtitle, { count: cars.length })}</p>
         </header>
-        {cars.length ? <InventoryBrowser cars={cars} lang={lang} /> : <EmptyStock lang={lang} />}
+        {cars.length ? <InventoryBrowser cars={cars} lang={lang} show={{ price: show.price, km: show.km }} /> : <EmptyStock lang={lang} />}
       </div>
       <JsonLd
         data={[

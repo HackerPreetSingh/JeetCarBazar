@@ -24,6 +24,8 @@ import { getAllCars, getCarBySlug, getSimilarCars } from "@/lib/cars/data";
 import {
   carDescription,
   carHeading,
+  carMetaDescription,
+  carMetaTitle,
   formatFuel,
   formatKm,
   formatMonthYear,
@@ -34,7 +36,7 @@ import {
 } from "@/lib/cars/format";
 import { imageUrl } from "@/lib/cars/image";
 import { alternates, isLocale, localePath, locales } from "@/lib/i18n/config";
-import { fill, getDictionary } from "@/lib/i18n/dictionaries";
+import { getDictionary } from "@/lib/i18n/dictionaries";
 import { breadcrumbJsonLd, carJsonLd } from "@/lib/seo";
 import { business, formatPhone, SITE_URL, whatsappLink } from "@/lib/site";
 
@@ -64,20 +66,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (car.slug !== slug) {
     return { robots: { index: false, follow: true }, alternates: { canonical: `${SITE_URL}${localePath(lang, `/cars/${car.slug}`)}` } };
   }
-  const d = getDictionary(lang);
-  const price = formatPriceShort(car.price, lang);
-  const title = fill(d.meta.carTitle, { title: carHeading(car), price });
-  const description = fill(d.meta.carDescription, {
-    year: car.year ?? "",
-    title: car.title,
-    km: formatKm(car.kmDriven, lang) ?? "",
-    fuel: formatFuel(car.fuel, lang) ?? "",
-    owner: formatOwner(car.owners, lang) ?? "",
-    price,
-  })
-    // drop the empty slots left by missing details: "a, , b" -> "a, b"
-    .replace(/,(\s*,)+/g, ",")
-    .replace(/\s+/g, " ");
+  // Hidden fields are already null here, so they never appear in title, description or OG tags.
+  const title = carMetaTitle(car, lang);
+  const description = carMetaDescription(car, lang);
   return {
     title: { absolute: title },
     description,
@@ -205,11 +196,27 @@ export default async function CarPage({ params }: Props) {
                   ))}
               </ul>
 
-              <div className="mt-6 rounded-xl bg-brand-50 p-4">
-                <p className="text-sm text-brand-800">{d.car.askingPrice}</p>
-                <p className="font-display text-3xl font-extrabold text-brand-700">{formatPriceShort(car.price, lang)}</p>
-                {car.price && <p className="text-sm text-brand-800/80">{formatRupees(car.price)}</p>}
-              </div>
+              {car.price !== null ? (
+                <div className="mt-6 rounded-xl bg-brand-50 p-4">
+                  <p className="text-sm text-brand-800">{d.car.askingPrice}</p>
+                  <p className="font-display text-3xl font-extrabold text-brand-700">{formatPriceShort(car.price, lang)}</p>
+                  <p className="text-sm text-brand-800/80">{formatRupees(car.price)}</p>
+                </div>
+              ) : (
+                // Price hidden by the owner (or not entered): the box becomes a tap-to-call button.
+                <a
+                  href={`tel:${business.phones[0]}`}
+                  className="mt-6 flex items-center justify-between gap-3 rounded-xl bg-brand-50 p-4 transition hover:bg-brand-100"
+                >
+                  <span>
+                    <span className="block text-sm text-brand-800">{d.car.price}</span>
+                    <span className="block font-display text-2xl font-extrabold text-brand-700">{d.car.priceOnRequest}</span>
+                  </span>
+                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-brand-600 text-white">
+                    <LuPhone className="h-5 w-5" aria-hidden />
+                  </span>
+                </a>
+              )}
 
               {car.status !== "sold" && (
                 <div className="mt-5 grid gap-3">

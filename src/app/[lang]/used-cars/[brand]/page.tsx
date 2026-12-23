@@ -5,7 +5,8 @@ import { CarCard } from "@/components/CarCard";
 import { EmptyStock } from "@/components/EmptyStock";
 import { JsonLd } from "@/components/JsonLd";
 import { BRANDS, getBrand } from "@/lib/cars/brands";
-import { getStockBrands, getStockCars } from "@/lib/cars/data";
+import { getDisplaySettings, getStockBrands, getStockCars } from "@/lib/cars/data";
+import { listingDetails } from "@/lib/cars/format";
 import { alternates, isLocale, localePath, locales } from "@/lib/i18n/config";
 import { fill, getDictionary } from "@/lib/i18n/dictionaries";
 import { breadcrumbJsonLd } from "@/lib/seo";
@@ -24,10 +25,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!isLocale(lang) || !brand) return {};
   const d = getDictionary(lang);
   const count = (await getStockCars()).filter((c) => c.brandKey === brand.key).length;
+  const details = listingDetails(await getDisplaySettings(), lang);
   const name = brand[lang];
   return {
     title: { absolute: fill(d.meta.brandTitle, { brand: name }) },
-    description: fill(count ? d.meta.brandDescription : d.meta.brandEmptyDescription, { brand: name, count }),
+    description: fill(count ? d.meta.brandDescription : d.meta.brandEmptyDescription, { brand: name, count, details }),
     alternates: alternates(lang, `/used-cars/${brand.key}`),
     // An empty brand page is "thin content" for Google; keep it out of the index until cars arrive.
     robots: count ? undefined : { index: false, follow: true },
@@ -49,7 +51,7 @@ export default async function BrandPage({ params }: Props) {
         <header data-reveal className="mb-8 max-w-3xl">
           <h1 className="text-3xl font-extrabold sm:text-4xl">{fill(d.brandPage.title, { brand: name })}</h1>
           {cars.length > 0 && (
-            <p className="mt-3 text-lg text-zinc-600">{fill(d.brandPage.intro, { brand: name, count: cars.length })}</p>
+            <p className="mt-3 text-lg text-zinc-600">{fill(d.brandPage.intro, { brand: name, count: cars.length, details: listingDetails(await getDisplaySettings(), lang) })}</p>
           )}
         </header>
 

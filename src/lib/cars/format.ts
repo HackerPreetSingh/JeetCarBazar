@@ -65,3 +65,34 @@ export function carHeading(car: Car) {
 export function carDescription(car: Car, lang: Locale) {
   return lang === "hi" && car.descriptionHi.length ? car.descriptionHi : car.description;
 }
+
+/**
+ * "photos, price, km driven and owner details" – naming only the details the owner
+ * shows (photos always). Used in meta descriptions and listing copy.
+ */
+export function listingDetails(show: { price: boolean; km: boolean; owners: boolean }, lang: Locale) {
+  const d = getDictionary(lang).common;
+  const words = [d.detailWords.photos];
+  if (show.price) words.push(d.detailWords.price);
+  if (show.km) words.push(d.detailWords.km);
+  if (show.owners) words.push(d.detailWords.owners);
+  return words.length === 1 ? words[0] : `${words.slice(0, -1).join(", ")} ${d.and} ${words[words.length - 1]}`;
+}
+
+/** Page title; the price is included only when it is shown. */
+export function carMetaTitle(car: Car, lang: Locale) {
+  const d = getDictionary(lang).meta;
+  return car.price !== null
+    ? fill(d.carTitle, { title: carHeading(car), price: formatPriceShort(car.price, lang) })
+    : fill(d.carTitleNoPrice, { title: carHeading(car) });
+}
+
+/** Meta/OG description from the shown fields only (hidden ones are already null). */
+export function carMetaDescription(car: Car, lang: Locale) {
+  const d = getDictionary(lang).meta;
+  const stop = lang === "hi" ? "।" : ".";
+  const specs = [formatKm(car.kmDriven, lang), formatFuel(car.fuel, lang), formatOwner(car.owners, lang)].filter(Boolean);
+  const lead = fill(d.carDescriptionLead, { year: car.year ?? "", title: car.title }).replace(/\s+/g, " ").trim();
+  const price = car.price !== null ? fill(d.carDescriptionPrice, { price: formatPriceShort(car.price, lang) }) : "";
+  return [`${lead}${specs.length ? `, ${specs.join(", ")}` : ""}${stop}`, price, d.carDescriptionTail].filter(Boolean).join(" ");
+}

@@ -37,6 +37,19 @@ Bilingual (Hindi / English) website for **Jeet Car Bazar**, a used-car dealer on
 * **Business details** (address, phones, hours, listings, map pin): [src/lib/site.ts](src/lib/site.ts).
 * **Cloudflare files:** [wrangler.jsonc](wrangler.jsonc) (serve `out/`), `public/_redirects` and `public/_headers`.
 
+## Display settings (set by the owner in the admin app)
+
+The admin app saves `settings/website` in Firestore: `{ show: { price, km, fuel, transmission, owners, insurance, fuelEconomy, color, bodyType, highlights, soldCars } }`. Each build reads it alongside `cars` ([src/lib/settings.ts](src/lib/settings.ts)):
+
+* A field is hidden **only** when its value is exactly `false`. A missing document, `show` map or key means "show".
+* Hidden values are removed from the car data right after reading, so they never reach pages, JSON-LD, meta/OG tags or the client payload.
+  * `price=false` shows "Call for price" / "कीमत के लिए कॉल करें" with tap-to-call, and removes the budget filters and price sort.
+  * `soldCars=false` drops sold cars entirely: no pages, no sitemap entries, and their old URLs 302 to the cars list.
+* The car name, year and photos are always shown.
+* If the read fails for any reason other than "document not found", the build fails and the last good deploy stays live.
+
+Tests: `npm test` (unit tests for parsing and redaction) and `npm run test:build` (builds with sample cars under the `missing`, `price-false` and `all-false` fixtures and checks every output file). To preview locally, use `USE_SAMPLE_CARS=true DISPLAY_SETTINGS=price-false npm run dev`.
+
 ## SEO built in
 
 * Separate Hindi and English URLs with `hreflang`, canonical URLs, and titles and descriptions written for local searches.

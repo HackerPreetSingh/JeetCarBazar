@@ -25,15 +25,18 @@ const en = {
       "Bareilly's trusted used car dealer for 30+ years – 5,000+ cars sold. Buy & sell Maruti, Hyundai, Tata, Mahindra & more, with complete RC transfer, insurance & finance help. Call 93589 65000.",
     carsTitle: "Used Cars for Sale in Bareilly – {count} Cars in Stock",
     carsDescription:
-      "Browse {count} second hand cars for sale in Bareilly with photos, price, km driven and owner details. Finance facility available at Jeet Car Bazar.",
+      "Browse {count} second hand cars for sale in Bareilly with {details}. Finance facility available at Jeet Car Bazar.",
     brandTitle: "Used {brand} Cars in Bareilly – Second Hand {brand} for Sale",
     brandDescription:
-      "{count} used {brand} cars for sale in Bareilly at Jeet Car Bazar. Check price, photos, km driven and owner details. Finance available.",
+      "{count} used {brand} cars for sale in Bareilly at Jeet Car Bazar. Check {details}. Finance available.",
     brandEmptyDescription:
       "Looking for a used {brand} car in Bareilly? Tell Jeet Car Bazar what you need and we'll find it for you. Finance available.",
     carTitle: "{title} for Sale in Bareilly – {price}",
-    carDescription:
-      "Used {year} {title}, {km}, {fuel}, {owner}. Price {price}. Available at Jeet Car Bazar, Pilibhit Bypass Road, Bareilly. Finance available.",
+    carTitleNoPrice: "{title} for Sale in Bareilly",
+    // Car description = lead + shown specs + (price) + tail, built in format.ts
+    carDescriptionLead: "Used {year} {title}",
+    carDescriptionPrice: "Price {price}.",
+    carDescriptionTail: "Available at Jeet Car Bazar, Pilibhit Bypass Road, Bareilly. Finance available.",
     sellTitle: "Sell Your Used Car in Bareilly – Best Price | Jeet Car Bazar",
     sellDescription:
       "Want to sell your car in Bareilly? Send photos and details on WhatsApp to Jeet Car Bazar. We find genuine buyers on commission basis.",
@@ -100,7 +103,7 @@ const en = {
     sellMore: "How selling works",
     stepsTitle: "Buying a car is simple",
     steps: [
-      { title: "Choose a car", text: "See photos, price, km and owner details right here." },
+      { title: "Choose a car", text: "See {details} right here." },
       { title: "Call or WhatsApp", text: "Ask questions and fix a time to see the car." },
       { title: "Test drive & deal", text: "Check the car in person. Finance is available if you need it." },
     ],
@@ -143,6 +146,7 @@ const en = {
       {
         q: "Are the prices on the website fixed?",
         a: "Prices shown are the asking price. Call us to talk about the best deal on any car.",
+        requires: "price",
       },
       {
         q: "Which cars do you deal in?",
@@ -198,7 +202,7 @@ const en = {
     details: "View details",
     price: "Price",
     askingPrice: "Asking price",
-    priceOnRequest: "Price on request",
+    priceOnRequest: "Call for price",
     year: "Model year",
     km: "Km driven",
     fuel: "Fuel",
@@ -227,12 +231,13 @@ const en = {
     next: "Next photo",
     noPhoto: "Photo coming soon",
     interestedMessage: "Hi Jeet Car Bazar, I'm interested in the {title} ({year}) listed at {price}. Is it available? {url}",
+    interestedMessageNoPrice: "Hi Jeet Car Bazar, I'm interested in the {title} ({year}). Is it available, and what is the price? {url}",
     breadcrumbCars: "Cars",
   },
   brandPage: {
     title: "Used {brand} cars in Bareilly",
     intro:
-      "{count} second hand {brand} cars available at Jeet Car Bazar, Pilibhit Bypass Road, Bareilly. Every listing shows real photos, price, km driven and owner details. Finance available.",
+      "{count} second hand {brand} cars available at Jeet Car Bazar, Pilibhit Bypass Road, Bareilly. Every listing shows real {details}. Finance available.",
     empty:
       "We don't have a {brand} car in stock right now, but new cars come in every week. WhatsApp us the model and budget you want.",
     otherBrands: "Other brands",
@@ -303,6 +308,9 @@ const en = {
     } as Record<string, string>,
     transmissions: { manual: "Manual", automatic: "Automatic" } as Record<string, string>,
     bodyTypes: { hatchback: "Hatchback", sedan: "Sedan", suv: "SUV", muv: "MUV / 7-seater" } as Record<string, string>,
+    // Listing details named in copy ("photos, price, km driven and owner details"), filtered by display settings
+    detailWords: { photos: "photos", price: "price", km: "km driven", owners: "owner details" } as Record<string, string>,
+    and: "and",
     notFoundTitle: "Page not found",
     notFoundText: "This page doesn't exist or the car has been removed.",
     backHome: "Go to home page",
@@ -331,15 +339,17 @@ const hi: Dictionary = {
       "30+ साल से बरेली का भरोसेमंद पुरानी कार डीलर – 5,000+ कारें बिकीं। मारुति, हुंडई, टाटा, महिंद्रा समेत सभी कारें खरीदें-बेचें, RC ट्रांसफर, बीमा और फाइनेंस में पूरी मदद। कॉल करें 93589 65000।",
     carsTitle: "बरेली में बिकाऊ पुरानी कारें – {count} कारें उपलब्ध",
     carsDescription:
-      "बरेली में {count} सेकंड हैंड कारें – फोटो, कीमत, कितने किमी चली और मालिक की जानकारी के साथ। जीत कार बाज़ार में फाइनेंस सुविधा उपलब्ध।",
+      "बरेली में {count} सेकंड हैंड कारें – {details} के साथ। जीत कार बाज़ार में फाइनेंस सुविधा उपलब्ध।",
     brandTitle: "बरेली में पुरानी {brand} कारें – सेकंड हैंड {brand} बिकाऊ",
     brandDescription:
-      "जीत कार बाज़ार, बरेली में {count} पुरानी {brand} कारें बिकाऊ। कीमत, फोटो, किमी और मालिक की जानकारी देखें। फाइनेंस सुविधा उपलब्ध।",
+      "जीत कार बाज़ार, बरेली में {count} पुरानी {brand} कारें बिकाऊ। {details} देखें। फाइनेंस सुविधा उपलब्ध।",
     brandEmptyDescription:
       "बरेली में पुरानी {brand} कार चाहिए? जीत कार बाज़ार को बताइए, हम आपके लिए ढूंढ देंगे। फाइनेंस सुविधा उपलब्ध।",
     carTitle: "{title} बिकाऊ, बरेली – {price}",
-    carDescription:
-      "पुरानी {year} {title}, {km}, {fuel}, {owner}। कीमत {price}। जीत कार बाज़ार, पीलीभीत बाईपास रोड, बरेली में उपलब्ध। फाइनेंस सुविधा उपलब्ध।",
+    carTitleNoPrice: "{title} बिकाऊ, बरेली",
+    carDescriptionLead: "पुरानी {year} {title}",
+    carDescriptionPrice: "कीमत {price}।",
+    carDescriptionTail: "जीत कार बाज़ार, पीलीभीत बाईपास रोड, बरेली में उपलब्ध। फाइनेंस सुविधा उपलब्ध।",
     sellTitle: "बरेली में अपनी पुरानी कार बेचें – सही दाम | जीत कार बाज़ार",
     sellDescription:
       "बरेली में कार बेचनी है? फोटो और जानकारी व्हाट्सऐप पर भेजें। जीत कार बाज़ार कमीशन के आधार पर भरोसेमंद खरीदार ढूंढता है।",
@@ -406,7 +416,7 @@ const hi: Dictionary = {
     sellMore: "कार कैसे बेचें",
     stepsTitle: "कार खरीदना है आसान",
     steps: [
-      { title: "कार चुनें", text: "यहीं पर फोटो, कीमत, किमी और मालिक की जानकारी देखें।" },
+      { title: "कार चुनें", text: "यहीं पर {details} देखें।" },
       { title: "कॉल या व्हाट्सऐप करें", text: "सवाल पूछें और गाड़ी देखने का समय तय करें।" },
       { title: "टेस्ट ड्राइव और सौदा", text: "गाड़ी खुद देखें। ज़रूरत हो तो फाइनेंस भी उपलब्ध है।" },
     ],
@@ -449,6 +459,7 @@ const hi: Dictionary = {
       {
         q: "क्या वेबसाइट पर लिखी कीमत फाइनल है?",
         a: "वेबसाइट पर लिखी कीमत माँगी गई कीमत है। किसी भी कार के सबसे अच्छे दाम के लिए हमें कॉल करें।",
+        requires: "price",
       },
       {
         q: "आप किन कारों का काम करते हैं?",
@@ -533,12 +544,13 @@ const hi: Dictionary = {
     next: "अगली फोटो",
     noPhoto: "फोटो जल्द आएगी",
     interestedMessage: "नमस्ते जीत कार बाज़ार, मुझे {title} ({year}) में रुचि है, कीमत {price}। क्या यह उपलब्ध है? {url}",
+    interestedMessageNoPrice: "नमस्ते जीत कार बाज़ार, मुझे {title} ({year}) में रुचि है। क्या यह उपलब्ध है, और इसकी कीमत क्या है? {url}",
     breadcrumbCars: "कारें",
   },
   brandPage: {
     title: "बरेली में पुरानी {brand} कारें",
     intro:
-      "जीत कार बाज़ार, पीलीभीत बाईपास रोड, बरेली में {count} सेकंड हैंड {brand} कारें उपलब्ध हैं। हर कार के साथ असली फोटो, कीमत, किमी और मालिक की जानकारी। फाइनेंस सुविधा उपलब्ध।",
+      "जीत कार बाज़ार, पीलीभीत बाईपास रोड, बरेली में {count} सेकंड हैंड {brand} कारें उपलब्ध हैं। हर कार के साथ असली {details}। फाइनेंस सुविधा उपलब्ध।",
     empty:
       "अभी हमारे पास {brand} की कोई कार नहीं है, लेकिन हर हफ़्ते नई गाड़ियाँ आती हैं। आपको कौन सा मॉडल और किस बजट में चाहिए, व्हाट्सऐप पर बताइए।",
     otherBrands: "दूसरी कंपनियाँ",
@@ -609,6 +621,8 @@ const hi: Dictionary = {
     },
     transmissions: { manual: "मैनुअल", automatic: "ऑटोमैटिक" },
     bodyTypes: { hatchback: "हैचबैक", sedan: "सेडान", suv: "एसयूवी", muv: "एमयूवी / 7-सीटर" },
+    detailWords: { photos: "फोटो", price: "कीमत", km: "कितने किमी चली", owners: "मालिक की जानकारी" },
+    and: "और",
     notFoundTitle: "पेज नहीं मिला",
     notFoundText: "यह पेज मौजूद नहीं है या कार हटा दी गई है।",
     backHome: "होम पेज पर जाएँ",

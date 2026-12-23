@@ -30,7 +30,8 @@ import { JsonLd } from "@/components/JsonLd";
 import { Marquee } from "@/components/Marquee";
 import { OpenStatus } from "@/components/OpenStatus";
 import { BODY_TYPES, BRANDS, getBrand } from "@/lib/cars/brands";
-import { getSoldCars, getStockBrands, getStockCars } from "@/lib/cars/data";
+import { getDisplaySettings, getSoldCars, getStockBrands, getStockCars } from "@/lib/cars/data";
+import { listingDetails } from "@/lib/cars/format";
 import type { Car } from "@/lib/cars/types";
 import { alternates, isLocale, localePath } from "@/lib/i18n/config";
 import { fill, getDictionary } from "@/lib/i18n/dictionaries";
@@ -87,7 +88,9 @@ export default async function HomePage({ params }: Props) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
   const d = getDictionary(lang);
-  const [stock, sold, stockBrands] = await Promise.all([getStockCars(), getSoldCars(), getStockBrands()]);
+  const [stock, sold, stockBrands, show] = await Promise.all([getStockCars(), getSoldCars(), getStockBrands(), getDisplaySettings()]);
+  // FAQs that talk about prices only make sense when prices are shown.
+  const faqs = d.home.faqs.filter((f) => !("requires" in f && f.requires === "price" && !show.price));
   const latest = stock.slice(0, 10);
   const a = business.address;
   const count = (n: number) => (n === 1 ? d.home.carsCountOne : fill(d.home.carsCount, { count: n }));
@@ -185,7 +188,7 @@ export default async function HomePage({ params }: Props) {
       {/* Search card overlapping the hero edge */}
       <div className="container-page relative z-10 -mt-20 sm:-mt-24 lg:-mt-28">
         <div className="animate-rise" style={at(4)}>
-          <HeroSearch lang={lang} />
+          <HeroSearch lang={lang} show={{ price: show.price, bodyType: show.bodyType }} />
         </div>
       </div>
 
@@ -200,7 +203,8 @@ export default async function HomePage({ params }: Props) {
         />
       </div>
 
-      {/* ───────── Budget tiles ───────── */}
+      {/* ───────── Budget tiles (only when prices are shown) ───────── */}
+      {show.price && (
       <section className="container-page py-14 sm:py-20">
         <SectionHead title={d.home.budgetTitle} />
         <ul className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
@@ -228,8 +232,10 @@ export default async function HomePage({ params }: Props) {
           })}
         </ul>
       </section>
+      )}
 
-      {/* ───────── Body type tiles ───────── */}
+      {/* ───────── Body type tiles (only when body type is shown) ───────── */}
+      {show.bodyType && (
       <section className="bg-zinc-50 py-14 sm:py-20">
         <div className="container-page">
           <SectionHead title={d.home.bodyTitle} />
@@ -264,6 +270,7 @@ export default async function HomePage({ params }: Props) {
           </ul>
         </div>
       </section>
+      )}
 
       {/* ───────── Latest cars carousel ───────── */}
       <section className="container-page py-14 sm:py-20">
@@ -381,7 +388,7 @@ export default async function HomePage({ params }: Props) {
                   {i + 1}
                 </span>
                 <h3 className="mt-4 font-display text-lg font-semibold">{s.title}</h3>
-                <p className="mt-1 text-zinc-600">{s.text}</p>
+                <p className="mt-1 text-zinc-600">{fill(s.text, { details: listingDetails(show, lang) })}</p>
               </li>
             ))}
           </ol>
@@ -510,9 +517,9 @@ export default async function HomePage({ params }: Props) {
         <div>
           <SectionHead title={d.home.faqTitle} />
           <div data-reveal>
-            <Faq items={d.home.faqs} />
+            <Faq items={faqs} />
           </div>
-          <JsonLd data={faqJsonLd(d.home.faqs)} />
+          <JsonLd data={faqJsonLd(faqs)} />
         </div>
         <div>
           <SectionHead title={d.home.visitTitle} />
