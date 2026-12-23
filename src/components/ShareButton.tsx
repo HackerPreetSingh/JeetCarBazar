@@ -14,9 +14,14 @@ export function ShareButton({ title, url, label, copiedLabel }: { title: string;
       }
       return;
     }
-    await navigator.clipboard.writeText(url);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Clipboard blocked (no permission / not focused / old browser): share via WhatsApp instead.
+      window.open(`https://wa.me/?text=${encodeURIComponent(`${title} ${url}`)}`, "_blank", "noopener");
+    }
   };
   return (
     <button type="button" onClick={share} className="btn btn-outline">
