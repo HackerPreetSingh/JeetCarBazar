@@ -145,7 +145,9 @@ h3,
   }
 }
 .animate-page-in {
-  animation: page-in 0.5s var(--ease-out) both;
+  /* "backwards", not "both": a transform left on the page wrapper after the
+     animation would trap position:fixed children (e.g. the phone filter sheet). */
+  animation: page-in 0.5s var(--ease-out) backwards;
 }
 
 /* Hero entrance, staggered with --i */

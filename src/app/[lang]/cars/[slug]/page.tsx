@@ -143,44 +143,16 @@ export default async function CarPage({ params }: Props) {
         )}
 
         <div className="grid gap-8 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-          <div className="min-w-0 space-y-8">
+          <div className="min-w-0 lg:col-start-1 lg:row-start-1">
             <CarGallery
               images={car.images}
               alt={carHeading(car)}
               labels={{ prev: d.car.prev, next: d.car.next, photo: d.car.photo, noPhoto: d.car.noPhoto }}
             />
-
-            <section data-reveal className="rounded-3xl border border-zinc-200 bg-white p-5 sm:p-6">
-              <h2 className="font-display text-xl font-semibold">{d.car.specs}</h2>
-              <dl className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3">
-                {specs.map(({ icon: Icon, label, value }) => (
-                  <div key={label} className="flex gap-3">
-                    <Icon className="mt-1 h-5 w-5 shrink-0 text-brand-600" aria-hidden />
-                    <div>
-                      <dt className="text-sm text-zinc-500">{label}</dt>
-                      <dd className="font-semibold text-ink">{value}</dd>
-                    </div>
-                  </div>
-                ))}
-              </dl>
-            </section>
-
-            {highlights.length > 0 && (
-              <section data-reveal className="rounded-3xl border border-zinc-200 bg-white p-5 sm:p-6">
-                <h2 className="font-display text-xl font-semibold">{d.car.highlights}</h2>
-                <ul className="mt-4 grid gap-3 sm:grid-cols-2">
-                  {highlights.map((point) => (
-                    <li key={point} className="flex gap-3">
-                      <LuCheck className="mt-1 h-5 w-5 shrink-0 text-whatsapp" aria-hidden />
-                      <span>{point}</span>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            )}
           </div>
 
-          <aside className="lg:sticky lg:top-24 lg:self-start">
+          {/* Phones: photo → title/price/buttons → specs. Desktop: photo and specs left, sticky panel right. */}
+          <aside className="lg:sticky lg:top-24 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start">
             <div className="animate-rise rounded-3xl border border-zinc-200 bg-white p-5 shadow-sm sm:p-6">
               <div className="flex items-start justify-between gap-3">
                 <h1 className="text-2xl leading-tight font-bold sm:text-3xl">{carHeading(car)}</h1>
@@ -240,6 +212,38 @@ export default async function CarPage({ params }: Props) {
               </ul>
             </div>
           </aside>
+
+          <div className="min-w-0 space-y-8 lg:col-start-1 lg:row-start-2">
+            <section data-reveal className="rounded-3xl border border-zinc-200 bg-white p-5 sm:p-6">
+              <h2 className="font-display text-xl font-semibold">{d.car.specs}</h2>
+              <dl className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3">
+                {specs.map(({ icon: Icon, label, value }) => (
+                  <div key={label} className="flex gap-3">
+                    <Icon className="mt-1 h-5 w-5 shrink-0 text-brand-600" aria-hidden />
+                    <div>
+                      <dt className="text-sm text-zinc-500">{label}</dt>
+                      <dd className="font-semibold text-ink">{value}</dd>
+                    </div>
+                  </div>
+                ))}
+              </dl>
+            </section>
+
+            {highlights.length > 0 && (
+              <section data-reveal className="rounded-3xl border border-zinc-200 bg-white p-5 sm:p-6">
+                <h2 className="font-display text-xl font-semibold">{d.car.highlights}</h2>
+                <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+                  {highlights.map((point) => (
+                    <li key={point} className="flex gap-3">
+                      <LuCheck className="mt-1 h-5 w-5 shrink-0 text-whatsapp" aria-hidden />
+                      <span>{point}</span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+          </div>
+
         </div>
 
         {similar.length > 0 && (
