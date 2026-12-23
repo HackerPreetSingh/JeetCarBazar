@@ -1,6 +1,7 @@
 import { getBrand } from "@/lib/cars/brands";
 import { carHeading } from "@/lib/cars/format";
 import { imageUrl } from "@/lib/cars/image";
+import { videoPosterUrl, videoUrl } from "@/lib/cars/video";
 import type { Car } from "@/lib/cars/types";
 import { localePath, type Locale } from "@/lib/i18n/config";
 import { business, SITE_URL } from "@/lib/site";
@@ -117,6 +118,19 @@ export function carJsonLd(car: Car, lang: Locale) {
       areaServed: { "@type": "City", name: "Bareilly" },
     },
   };
+}
+
+/** One schema.org VideoObject per car video (none when videos are hidden or absent). */
+export function carVideosJsonLd(car: Car) {
+  return car.videos.map((id) => ({
+    "@context": "https://schema.org",
+    "@type": "VideoObject",
+    name: carHeading(car),
+    description: `${carHeading(car)} – ${business.name}, ${business.address.city}`,
+    contentUrl: videoUrl(id),
+    thumbnailUrl: videoPosterUrl(id),
+    ...((car.createdAt ?? car.updatedAt) && { uploadDate: car.createdAt ?? car.updatedAt }),
+  }));
 }
 
 export function breadcrumbJsonLd(items: { name: string; path: string }[], lang: Locale) {

@@ -31,7 +31,7 @@ const PUBLIC_FIELDS = [
   "mileage", "kmDriven", "km", "average", "fuelEconomy",
   "demandPrice", "price", "fuelVersion", "fuel", "fuelType", "transmission",
   "insuranceUpto", "color", "colour", "bodyType",
-  "description", "descriptionHi", "images",
+  "description", "descriptionHi", "images", "videos",
   "status", "sold", "booked", "featured", "createdAt", "updatedAt",
 ];
 

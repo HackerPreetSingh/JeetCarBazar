@@ -48,6 +48,10 @@ The admin app saves `settings/website` in Firestore: `{ show: { price, km, fuel,
 * The car name, year and photos are always shown.
 * If the read fails for any reason other than "document not found", the build fails and the last good deploy stays live.
 
+**Car videos.** `cars/{id}.videos` holds Cloudinary video public IDs (usually one per car). The car page shows a player after the photos (`preload="none"`, so nothing downloads until play is tapped; it hides itself if the video fails). Cards get a "▶ Video" badge, and the page gets a `VideoObject` in its JSON-LD. `show.videos=false` removes all three. The URLs are fixed in [src/lib/cars/video.ts](src/lib/cars/video.ts):
+* video `c_limit,w_1280,h_1280,q_auto/<id>.mp4`;
+* poster `f_jpg,c_fill,w_960,h_540,q_auto/<id>.jpg`. `f_jpg` is needed: without it this Cloudinary account returns the MP4 for the poster. The admin app should use the same strings.
+
 Tests: `npm test` (unit tests for parsing and redaction) and `npm run test:build` (builds with sample cars under the `missing`, `price-false` and `all-false` fixtures and checks every output file). To preview locally, use `USE_SAMPLE_CARS=true DISPLAY_SETTINGS=price-false npm run dev`.
 
 ## SEO built in

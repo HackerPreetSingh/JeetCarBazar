@@ -65,6 +65,11 @@ export function CarCard({ car, lang, priority = false }: { car: Car; lang: Local
             </span>
           )}
         </div>
+        {car.videos.length > 0 && (
+          <span className="absolute bottom-3 left-3 rounded-full bg-brand-600 px-2.5 py-0.5 text-xs font-semibold text-white shadow">
+            {d.car.videoBadge}
+          </span>
+        )}
         {car.images.length > 1 && (
           <span className="absolute right-3 bottom-3 rounded-full bg-black/60 px-2 py-0.5 text-xs text-white">
             {fill(d.car.photos, { count: car.images.length })}

@@ -29,6 +29,7 @@ const car = (over = {}) => ({
   description: ["Single owner"],
   descriptionHi: ["एक मालिक"],
   images: ["cars/abc123/1"],
+  videos: ["cars/abc123/v1734912345678123"],
   status: "available",
   featured: false,
   createdAt: "2026-12-20T00:00:00Z",
@@ -68,6 +69,7 @@ test("all false → every optional field blanked, sold cars dropped; name, year 
   }
   assert.deepEqual(c.description, []);
   assert.deepEqual(c.descriptionHi, []);
+  assert.deepEqual(c.videos, [], "videos hidden");
   assert.equal(c.title, "Maruti Swift Dzire ZDI");
   assert.equal(c.year, 2021);
   assert.deepEqual(c.images, ["cars/abc123/1"]);
@@ -80,6 +82,18 @@ test("price=false → only the price is removed", () => {
   const c = redactCar(car(), show);
   assert.equal(c.price, null);
   assert.deepEqual({ ...c, price: 525000 }, car());
+});
+
+test("videos=false removes only the videos", () => {
+  const show = parseDisplaySettings({ show: { videos: false } });
+  const c = redactCar(car(), show);
+  assert.deepEqual(c.videos, []);
+  assert.deepEqual({ ...c, videos: car().videos }, car());
+});
+
+test("videos key missing → videos shown; price=false keeps videos", () => {
+  assert.deepEqual(redactCar(car(), parseDisplaySettings({ show: {} })).videos, car().videos);
+  assert.deepEqual(redactCar(car(), displaySettingsFromFixture("price-false")).videos, car().videos);
 });
 
 test("soldCars=true keeps sold cars; soldCars=false drops them", () => {

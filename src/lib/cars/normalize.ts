@@ -145,6 +145,7 @@ export function normalizeCar(id: string, raw: Raw, meta: { createTime?: string; 
     description: list(raw.description),
     descriptionHi: list(raw.descriptionHi),
     images: parseImages(raw.images),
+    videos: list(raw.videos),
     status: parseStatus(raw),
     featured: raw.featured === true,
     createdAt,

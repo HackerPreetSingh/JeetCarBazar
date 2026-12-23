@@ -26,6 +26,8 @@ export interface Car {
   description: string[];
   descriptionHi: string[];
   images: string[];
+  /** Cloudinary *video* public IDs, e.g. "cars/<carId>/v1734912345678123". Usually 0 or 1. */
+  videos: string[];
   status: CarStatus;
   featured: boolean;
   createdAt: string | null;

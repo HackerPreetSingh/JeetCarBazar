@@ -17,6 +17,7 @@ import {
 } from "react-icons/lu";
 import { CarCard, interestedMessage, StatusBadge } from "@/components/CarCard";
 import { CarGallery } from "@/components/CarGallery";
+import { CarVideo } from "@/components/CarVideo";
 import { JsonLd } from "@/components/JsonLd";
 import { ShareButton } from "@/components/ShareButton";
 import { getBrand } from "@/lib/cars/brands";
@@ -35,9 +36,10 @@ import {
   formatTransmission,
 } from "@/lib/cars/format";
 import { imageUrl } from "@/lib/cars/image";
+import { videoPosterUrl, videoUrl } from "@/lib/cars/video";
 import { alternates, isLocale, localePath, locales } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
-import { breadcrumbJsonLd, carJsonLd } from "@/lib/seo";
+import { breadcrumbJsonLd, carJsonLd, carVideosJsonLd } from "@/lib/seo";
 import { business, formatPhone, SITE_URL, whatsappLink } from "@/lib/site";
 
 type Props = { params: Promise<{ lang: string; slug: string }> };
@@ -149,6 +151,12 @@ export default async function CarPage({ params }: Props) {
               alt={carHeading(car)}
               labels={{ prev: d.car.prev, next: d.car.next, photo: d.car.photo, noPhoto: d.car.noPhoto }}
             />
+            {/* Videos are [] when the owner hides them (settings/website show.videos=false). */}
+            {car.videos.map((id) => (
+              <div key={id} className="mt-6">
+                <CarVideo src={videoUrl(id)} poster={videoPosterUrl(id)} title={carHeading(car)} label={d.car.video} />
+              </div>
+            ))}
           </div>
 
           {/* Phones: photo → title/price/buttons → specs. Desktop: photo and specs left, sticky panel right. */}
@@ -259,7 +267,7 @@ export default async function CarPage({ params }: Props) {
           </section>
         )}
       </div>
-      <JsonLd data={[carJsonLd(car, lang), breadcrumbJsonLd(crumbs, lang)]} />
+      <JsonLd data={[carJsonLd(car, lang), ...carVideosJsonLd(car), breadcrumbJsonLd(crumbs, lang)]} />
     </div>
   );
 }

@@ -9,7 +9,8 @@ import type { Car } from "./cars/types";
  *
  * Hidden values are removed from the car data right after it is read (redactCar),
  * so they cannot reach any HTML, structured data or client bundle by accident.
- * Car name, year and photos are always shown.
+ * Car name, year and photos are always shown. `videos=false` removes car videos
+ * (player, card badge and VideoObject) by emptying `videos`.
  *
  * This file has no Next.js or path-alias imports so `npm test` can load it directly.
  */
@@ -24,6 +25,7 @@ export const DISPLAY_KEYS = [
   "color",
   "bodyType",
   "highlights",
+  "videos",
   "soldCars",
 ] as const;
 
@@ -54,6 +56,7 @@ export function redactCar(car: Car, show: DisplaySettings): Car {
     bodyType: show.bodyType ? car.bodyType : null,
     description: show.highlights ? car.description : [],
     descriptionHi: show.highlights ? car.descriptionHi : [],
+    videos: show.videos ? car.videos : [],
   };
 }
 
