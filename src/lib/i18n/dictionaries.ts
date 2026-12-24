@@ -65,7 +65,7 @@ const en = {
       "RC transfer",
       "Insurance",
       "Finance – authorised by Mahindra Finance",
-      "Vice President, AICDA Bareilly",
+      "Vice President, All India Car Dealers Association (AICDA), Bareilly",
       "Open all 7 days",
     ],
     heroCta: "See cars in stock",
@@ -111,13 +111,13 @@ const en = {
     ownerName: "Manjeet Singh",
     ownerRole: "Owner, Jeet Car Bazar",
     ownerText:
-      "Manjeet Singh has been buying and selling cars in Bareilly for more than 30 years, and over 50,000 cars have changed hands through him. He is the Vice President of AICDA for Bareilly, and Jeet Car Bazar is authorised by Mahindra Finance.",
+      "Manjeet Singh has been buying and selling cars in Bareilly for more than 30 years, and over 50,000 cars have changed hands through him. He is the Vice President of the All India Car Dealers Association (AICDA) for Bareilly, and Jeet Car Bazar is authorised by Mahindra Finance.",
     ownerText2:
       "He looks after every deal personally – the right car at a fair price, then the RC transfer, insurance and finance – so that buying or selling a car is honest and hassle-free. Come and meet him on Pilibhit Bypass Road, or just give him a call.",
     ownerFacts: [
       "30+ years in the car business",
       "50,000+ cars sold",
-      "Vice President, AICDA – Bareilly",
+      "Vice President, All India Car Dealers Association (AICDA) – Bareilly",
       "Authorised by Mahindra Finance",
     ],
     recentlySold: "Recently sold",
@@ -380,7 +380,7 @@ const hi: Dictionary = {
       "RC ट्रांसफर",
       "बीमा",
       "फाइनेंस – महिंद्रा फाइनेंस से अधिकृत",
-      "उपाध्यक्ष, AICDA बरेली",
+      "उपाध्यक्ष, ऑल इंडिया कार डीलर्स एसोसिएशन (AICDA), बरेली",
       "हफ़्ते के सातों दिन खुला",
     ],
     heroCta: "उपलब्ध कारें देखें",
@@ -426,13 +426,13 @@ const hi: Dictionary = {
     ownerName: "मनजीत सिंह",
     ownerRole: "मालिक, जीत कार बाज़ार",
     ownerText:
-      "मनजीत सिंह 30 साल से ज़्यादा समय से बरेली में कारों की खरीद-बिक्री कर रहे हैं, और उनके ज़रिए 50,000 से ज़्यादा कारें बिक चुकी हैं। वे AICDA बरेली के उपाध्यक्ष हैं, और जीत कार बाज़ार महिंद्रा फाइनेंस से अधिकृत है।",
+      "मनजीत सिंह 30 साल से ज़्यादा समय से बरेली में कारों की खरीद-बिक्री कर रहे हैं, और उनके ज़रिए 50,000 से ज़्यादा कारें बिक चुकी हैं। वे ऑल इंडिया कार डीलर्स एसोसिएशन (AICDA) बरेली के उपाध्यक्ष हैं, और जीत कार बाज़ार महिंद्रा फाइनेंस से अधिकृत है।",
     ownerText2:
       "हर सौदा वे खुद देखते हैं – सही दाम पर सही गाड़ी, फिर RC ट्रांसफर, बीमा और फाइनेंस – ताकि कार खरीदना या बेचना ईमानदार और बिना झंझट के हो। पीलीभीत बाईपास रोड पर उनसे मिलने आइए, या बस एक कॉल कीजिए।",
     ownerFacts: [
       "कार के कारोबार में 30+ साल",
       "50,000+ कारें बिकीं",
-      "उपाध्यक्ष, AICDA – बरेली",
+      "उपाध्यक्ष, ऑल इंडिया कार डीलर्स एसोसिएशन (AICDA) – बरेली",
       "महिंद्रा फाइनेंस से अधिकृत",
     ],
     recentlySold: "हाल ही में बिकी कारें",

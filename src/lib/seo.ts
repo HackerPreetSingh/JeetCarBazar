@@ -27,7 +27,12 @@ export function dealerJsonLd(lang: Locale) {
         : "Sale and purchase of used and new cars on commission basis in Bareilly for 30+ years, with 50,000+ cars sold. Complete help with RC transfer, insurance and finance (authorised by Mahindra Finance).",
     telephone: business.phones[0],
     email: business.email,
-    founder: { "@type": "Person", name: business.owner, jobTitle: "Vice President, AICDA Bareilly" },
+    founder: {
+      "@type": "Person",
+      name: business.owner,
+      jobTitle: "Vice President, All India Car Dealers Association (AICDA), Bareilly",
+      memberOf: { "@type": "Organization", name: "All India Car Dealers Association", alternateName: "AICDA" },
+    },
     slogan: "30+ years of trust · 50,000+ cars sold",
     priceRange: "₹₹",
     currenciesAccepted: "INR",
