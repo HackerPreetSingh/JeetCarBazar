@@ -70,7 +70,7 @@ Search **"Jeet Car Bazar Bareilly"** in the Google Maps app.
 ### Fill it in (straight after verifying)
 - **Hours:** Sunday–Friday 10:00 AM – 8:00 PM, Saturday 10:00 AM – 4:00 PM.
 - **Description** (paste this, max 750 characters):
-  > Jeet Car Bazar is a trusted used car dealer on Pilibhit Bypass Road, Bareilly, run by Manjeet Singh for more than 30 years, with over 5,000 cars sold. We buy and sell old and new cars of all brands – Maruti Suzuki, Hyundai, Tata, Mahindra, Honda, Toyota and more – on commission basis. Complete help from start to finish: RC transfer, insurance and car finance (authorised by Mahindra Finance). Visit us near Chandralok Hospital, Satellite Bus Stand, or call / WhatsApp 93589 65000. जीत कार बाज़ार – बरेली में पुरानी कार खरीदें और बेचें, RC ट्रांसफर, बीमा और फाइनेंस में पूरी मदद।
+  > Jeet Car Bazar is a trusted used car dealer on Pilibhit Bypass Road, Bareilly, run by Manjeet Singh for more than 30 years, with over 50,000 cars sold. We buy and sell old and new cars of all brands – Maruti Suzuki, Hyundai, Tata, Mahindra, Honda, Toyota and more – on commission basis. Complete help from start to finish: RC transfer, insurance and car finance (authorised by Mahindra Finance). Visit us near Chandralok Hospital, Satellite Bus Stand, or call / WhatsApp 93589 65000. जीत कार बाज़ार – बरेली में पुरानी कार खरीदें और बेचें, RC ट्रांसफर, बीमा और फाइनेंस में पूरी मदद।
 - **Photos** (more photos = more clicks):
   - the signboard / front of the shop;
   - the yard with cars;

@@ -38,7 +38,7 @@ export const business = {
     { days: ["Saturday"], opens: "10:00", closes: "16:00" },
   ],
   yearsInBusiness: 30,
-  carsSold: 5000,
+  carsSold: 50000,
   /**
    * TODO: Google Search Console → HTML tag method → only the content="…" value.
    * (Or set NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION as a Cloudflare build variable.)

@@ -1,4 +1,4 @@
-/* eslint-disable @next/next/no-img-element -- local, pre-sized photos */
+/* eslint-disable @next/next/no-img-element -- local or Cloudinary-sized photos (static export) */
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -35,6 +35,8 @@ import { listingDetails } from "@/lib/cars/format";
 import type { Car } from "@/lib/cars/types";
 import { alternates, isLocale, localePath } from "@/lib/i18n/config";
 import { fill, getDictionary } from "@/lib/i18n/dictionaries";
+import { ownerSection, yardPhotoUrls } from "@/lib/profile";
+import { getProfile } from "@/lib/profile-data";
 import { faqJsonLd } from "@/lib/seo";
 import { business, formatPhone, mapsEmbedUrl, mapsSearchUrl, whatsappLink } from "@/lib/site";
 import { STOCK } from "@/lib/stock";
@@ -88,7 +90,18 @@ export default async function HomePage({ params }: Props) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
   const d = getDictionary(lang);
-  const [stock, sold, stockBrands, show] = await Promise.all([getStockCars(), getSoldCars(), getStockBrands(), getDisplaySettings()]);
+  const [stock, sold, stockBrands, show, profile] = await Promise.all([
+    getStockCars(),
+    getSoldCars(),
+    getStockBrands(),
+    getDisplaySettings(),
+    getProfile(),
+  ]);
+  // Owner text/photos and yard photos from the admin app (settings/profile), else built-in.
+  const owner = ownerSection(profile, lang, d.home, business.cloudinaryCloudName);
+  const yard = profile.yard.length
+    ? yardPhotoUrls(profile, business.cloudinaryCloudName).map((src, i) => ({ src, alt: `${d.brand.name} – ${d.home.galleryTitle} ${i + 1}` }))
+    : business.gallery.map((p) => ({ src: p.src, alt: lang === "hi" ? p.altHi : p.alt }));
   // FAQs that talk about prices only make sense when prices are shown.
   const faqs = d.home.faqs.filter((f) => !("requires" in f && f.requires === "price" && !show.price));
   const latest = stock.slice(0, 10);
@@ -156,7 +169,7 @@ export default async function HomePage({ params }: Props) {
             <div className="animate-rise absolute top-0 right-0 w-72" style={at(3)}>
               <div className="animate-float glass rounded-3xl p-5" style={{ "--delay": "0s" } as CSSProperties}>
                 <div className="flex items-center gap-4">
-                  <img src="/about/manjeet-singh.jpg" alt="" className="h-16 w-16 rounded-2xl object-cover object-top" />
+                  <img src={owner.photo} alt="" className="h-16 w-16 rounded-2xl object-cover object-top" />
                   <div>
                     <p className="font-display text-lg font-semibold">{d.home.ownerName}</p>
                     <p className="text-sm text-zinc-300">{d.home.badges[1]}</p>
@@ -423,15 +436,15 @@ export default async function HomePage({ params }: Props) {
           <div data-reveal="zoom" className="relative mx-auto w-full max-w-[300px] pb-10 sm:max-w-[340px]">
             <div aria-hidden className="absolute -inset-3 bottom-7 rotate-3 rounded-[2rem] bg-brand-600" />
             <img
-              src="/about/manjeet-singh.jpg"
-              alt={`${d.home.ownerName}, ${d.home.ownerRole}`}
+              src={owner.photo}
+              alt={`${d.home.ownerName}, ${owner.role}`}
               width={675}
               height={900}
               loading="lazy"
               className="relative aspect-[3/4] w-full rounded-[1.75rem] object-cover object-top shadow-xl"
             />
             <img
-              src="/about/manjeet-singh-2.jpg"
+              src={owner.photo2}
               alt={d.home.ownerName}
               width={675}
               height={900}
@@ -447,18 +460,18 @@ export default async function HomePage({ params }: Props) {
               {d.home.ownerName}
             </h2>
             <p data-reveal style={at(1)} className="text-zinc-500">
-              {d.home.ownerRole}
+              {owner.role}
             </p>
-            <p data-reveal style={at(2)} className="mt-5 max-w-2xl text-lg text-zinc-700">
-              {d.home.ownerText}
+            <p data-reveal style={at(2)} className="mt-5 max-w-2xl text-lg whitespace-pre-line text-zinc-700">
+              {owner.text}
             </p>
-            <p data-reveal style={at(3)} className="mt-3 max-w-2xl text-lg text-zinc-700">
-              {d.home.ownerText2}
+            <p data-reveal style={at(3)} className="mt-3 max-w-2xl text-lg whitespace-pre-line text-zinc-700">
+              {owner.text2}
             </p>
             <ul className="mt-6 grid max-w-2xl gap-3 sm:grid-cols-2">
-              {d.home.ownerFacts.map((fact, i) => (
+              {owner.facts.map((fact, i) => (
                 <li
-                  key={fact}
+                  key={`${i}-${fact}`}
                   data-reveal
                   style={at(i + 3)}
                   className="flex items-center gap-3 rounded-2xl bg-white px-4 py-3 font-semibold shadow-sm ring-1 ring-zinc-200"
@@ -479,16 +492,16 @@ export default async function HomePage({ params }: Props) {
         </div>
       </section>
 
-      {/* ───────── Real photos of the yard, once listed in site.ts ───────── */}
-      {business.gallery.length > 0 && (
+      {/* ───────── Real photos of the yard (admin app, else site.ts) ───────── */}
+      {yard.length > 0 && (
         <section className="container-page py-14 sm:py-20">
           <SectionHead title={d.home.galleryTitle} />
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-            {business.gallery.map((photo, i) => (
+            {yard.map((photo, i) => (
               <li key={photo.src} data-reveal style={at(i % 4)} className="overflow-hidden rounded-2xl">
                 <img
                   src={photo.src}
-                  alt={lang === "hi" ? photo.altHi : photo.alt}
+                  alt={photo.alt}
                   loading="lazy"
                   className="aspect-square w-full object-cover transition duration-700 hover:scale-105"
                 />

@@ -25,7 +25,7 @@ Bilingual (Hindi / English) website for **Jeet Car Bazar**, a used-car dealer on
 | URL | What |
 |---|---|
 | `/` | Picks `/hi` or `/en` in the browser (saved choice → browser language → Hindi) |
-| `/{lang}` | Home: hero with 30+ years / 5,000+ cars, services, latest cars, brands, owner, FAQ, map |
+| `/{lang}` | Home: hero with 30+ years / 50,000+ cars, services, latest cars, brands, owner, FAQ, map |
 | `/{lang}/cars` | All cars in stock with search, filters and sorting |
 | `/{lang}/cars/{year-title-id}` | One car: gallery, specs, WhatsApp/call, similar cars |
 | `/{lang}/cars/{firestoreId}` | Forwards to the full URL above (for links shared from the admin app) |
@@ -52,7 +52,23 @@ The admin app saves `settings/website` in Firestore: `{ show: { price, km, fuel,
 * video `c_limit,w_1280,h_1280,q_auto/<id>.mp4`;
 * poster `f_jpg,c_fill,w_960,h_540,q_auto/<id>.jpg`. `f_jpg` is needed: without it this Cloudinary account returns the MP4 for the poster. The admin app should use the same strings.
 
-Tests: `npm test` (unit tests for parsing and redaction) and `npm run test:build` (builds with sample cars under the `missing`, `price-false` and `all-false` fixtures and checks every output file). To preview locally, use `USE_SAMPLE_CARS=true DISPLAY_SETTINGS=price-false npm run dev`.
+## Owner section and yard photos (set by the owner in the admin app)
+
+The admin app (Settings → "Owner on the website" / "Yard photos on the website") saves `settings/profile` in Firestore. Each build reads it ([src/lib/profile.ts](src/lib/profile.ts), [src/lib/profile-data.ts](src/lib/profile-data.ts)):
+
+```
+owner: { en: { role, text, text2, facts[] }, hi: { … }, photo?, photo2? }
+yard:  [Cloudinary public IDs]   // in display order
+```
+
+* A value is used only when it is a non-empty string or list. Anything missing falls back to the built-in text in `dictionaries.ts` (`home.owner*`) and the photos in `public/about/`. With no document at all, the page looks exactly like before.
+* The owner's **name** is not editable. It is part of the business details (footer, contact page, JSON-LD) and stays in `site.ts` / `dictionaries.ts`.
+* Photos are only accepted under `site/owner/` and `site/yard/`. Every website photo uses one Cloudinary string, `f_auto,q_auto,c_limit,w_1200,h_1200` (one cached derivative per photo); CSS does the cropping.
+* `yard` non-empty → the "Our yard" / "हमारा यार्ड" section appears (max 24 photos). Empty → `business.gallery` in `site.ts`, which is empty, so the section is hidden.
+* Unlike display settings, a 403 (Firestore rules without the `settings/profile` block) falls back to the built-in text, because nothing private is in it. Other errors fail the build.
+* Unused owner/yard photos are deleted from Cloudinary by the admin app's Worker (`worker/cloudinary-signer`, `site/` prefix).
+
+Tests: `npm test` (unit tests for parsing, redaction and the profile) and `npm run test:build` (builds with sample cars under the `missing`, `price-false` + `PROFILE=sample` and `all-false` fixtures and checks every output file). To preview locally, use `USE_SAMPLE_CARS=true DISPLAY_SETTINGS=price-false PROFILE=sample npm run dev`.
 
 ## SEO built in
 

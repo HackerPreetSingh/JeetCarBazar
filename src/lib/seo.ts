@@ -23,12 +23,12 @@ export function dealerJsonLd(lang: Locale) {
     image: `${SITE_URL}/card.jpg`,
     description:
       lang === "hi"
-        ? "30+ साल से बरेली में कमीशन के आधार पर पुरानी और नई कारों की खरीद-बिक्री, 5,000+ कारें बिकीं। RC ट्रांसफर, बीमा और फाइनेंस (महिंद्रा फाइनेंस से अधिकृत) में पूरी मदद।"
-        : "Sale and purchase of used and new cars on commission basis in Bareilly for 30+ years, with 5,000+ cars sold. Complete help with RC transfer, insurance and finance (authorised by Mahindra Finance).",
+        ? "30+ साल से बरेली में कमीशन के आधार पर पुरानी और नई कारों की खरीद-बिक्री, 50,000+ कारें बिकीं। RC ट्रांसफर, बीमा और फाइनेंस (महिंद्रा फाइनेंस से अधिकृत) में पूरी मदद।"
+        : "Sale and purchase of used and new cars on commission basis in Bareilly for 30+ years, with 50,000+ cars sold. Complete help with RC transfer, insurance and finance (authorised by Mahindra Finance).",
     telephone: business.phones[0],
     email: business.email,
     founder: { "@type": "Person", name: business.owner, jobTitle: "Vice President, AICDA Bareilly" },
-    slogan: "30+ years of trust · 5,000+ cars sold",
+    slogan: "30+ years of trust · 50,000+ cars sold",
     priceRange: "₹₹",
     currenciesAccepted: "INR",
     address: {

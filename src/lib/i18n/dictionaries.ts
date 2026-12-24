@@ -22,7 +22,7 @@ const en = {
   meta: {
     homeTitle: "Used Cars in Bareilly | Buy & Sell Second Hand Cars – Jeet Car Bazar",
     homeDescription:
-      "Bareilly's trusted used car dealer for 30+ years – 5,000+ cars sold. Buy & sell Maruti, Hyundai, Tata, Mahindra & more, with complete RC transfer, insurance & finance help. Call 93589 65000.",
+      "Bareilly's trusted used car dealer for 30+ years – 50,000+ cars sold. Buy & sell Maruti, Hyundai, Tata, Mahindra & more, with complete RC transfer, insurance & finance help. Call 93589 65000.",
     carsTitle: "Used Cars for Sale in Bareilly – {count} Cars in Stock",
     carsDescription:
       "Browse {count} second hand cars for sale in Bareilly with {details}. Finance facility available at Jeet Car Bazar.",
@@ -61,7 +61,7 @@ const en = {
     galleryTitle: "Our yard",
     marquee: [
       "30+ years in Bareilly",
-      "5,000+ cars sold",
+      "50,000+ cars sold",
       "RC transfer",
       "Insurance",
       "Finance – authorised by Mahindra Finance",
@@ -81,7 +81,7 @@ const en = {
     latestArrival: "Latest arrival",
     stats: [
       { value: "30+", label: "Years in business" },
-      { value: "5,000+", label: "Cars sold" },
+      { value: "50,000+", label: "Cars sold" },
     ],
     badges: ["Authorised by Mahindra Finance", "Vice President, AICDA Bareilly"],
     servicesTitle: "Complete help, start to finish",
@@ -111,12 +111,12 @@ const en = {
     ownerName: "Manjeet Singh",
     ownerRole: "Owner, Jeet Car Bazar",
     ownerText:
-      "Manjeet Singh has been buying and selling cars in Bareilly for more than 30 years, and over 5,000 cars have changed hands through him. He is the Vice President of AICDA for Bareilly, and Jeet Car Bazar is authorised by Mahindra Finance.",
+      "Manjeet Singh has been buying and selling cars in Bareilly for more than 30 years, and over 50,000 cars have changed hands through him. He is the Vice President of AICDA for Bareilly, and Jeet Car Bazar is authorised by Mahindra Finance.",
     ownerText2:
       "He looks after every deal personally – the right car at a fair price, then the RC transfer, insurance and finance – so that buying or selling a car is honest and hassle-free. Come and meet him on Pilibhit Bypass Road, or just give him a call.",
     ownerFacts: [
       "30+ years in the car business",
-      "5,000+ cars sold",
+      "50,000+ cars sold",
       "Vice President, AICDA – Bareilly",
       "Authorised by Mahindra Finance",
     ],
@@ -247,7 +247,7 @@ const en = {
   sell: {
     title: "Sell your used car in Bareilly",
     subtitle:
-      "Selling a car shouldn't be a headache. Send us the details on WhatsApp and we'll handle the rest – from finding genuine buyers to closing the deal and the RC transfer paperwork, on commission basis. 30+ years and 5,000+ cars of experience.",
+      "Selling a car shouldn't be a headache. Send us the details on WhatsApp and we'll handle the rest – from finding genuine buyers to closing the deal and the RC transfer paperwork, on commission basis. 30+ years and 50,000+ cars of experience.",
     cta: "Send car details on WhatsApp",
     stepsTitle: "How it works",
     steps: [
@@ -286,7 +286,7 @@ const en = {
   },
   footer: {
     about:
-      "30+ years in Bareilly · 5,000+ cars sold. Sale and purchase of old and new cars on commission basis, with RC transfer, insurance and finance help.",
+      "30+ years in Bareilly · 50,000+ cars sold. Sale and purchase of old and new cars on commission basis, with RC transfer, insurance and finance help.",
     quickLinks: "Quick links",
     popularBrands: "Used cars by brand",
     reachUs: "Reach us",
@@ -338,7 +338,7 @@ const hi: Dictionary = {
   meta: {
     homeTitle: "बरेली में पुरानी कारें | सेकंड हैंड कार खरीदें-बेचें – जीत कार बाज़ार",
     homeDescription:
-      "30+ साल से बरेली का भरोसेमंद पुरानी कार डीलर – 5,000+ कारें बिकीं। मारुति, हुंडई, टाटा, महिंद्रा समेत सभी कारें खरीदें-बेचें, RC ट्रांसफर, बीमा और फाइनेंस में पूरी मदद। कॉल करें 93589 65000।",
+      "30+ साल से बरेली का भरोसेमंद पुरानी कार डीलर – 50,000+ कारें बिकीं। मारुति, हुंडई, टाटा, महिंद्रा समेत सभी कारें खरीदें-बेचें, RC ट्रांसफर, बीमा और फाइनेंस में पूरी मदद। कॉल करें 93589 65000।",
     carsTitle: "बरेली में बिकाऊ पुरानी कारें – {count} कारें उपलब्ध",
     carsDescription:
       "बरेली में {count} सेकंड हैंड कारें – {details} के साथ। जीत कार बाज़ार में फाइनेंस सुविधा उपलब्ध।",
@@ -376,7 +376,7 @@ const hi: Dictionary = {
     galleryTitle: "हमारा यार्ड",
     marquee: [
       "बरेली में 30+ साल",
-      "5,000+ कारें बिकीं",
+      "50,000+ कारें बिकीं",
       "RC ट्रांसफर",
       "बीमा",
       "फाइनेंस – महिंद्रा फाइनेंस से अधिकृत",
@@ -396,7 +396,7 @@ const hi: Dictionary = {
     latestArrival: "नई आई गाड़ी",
     stats: [
       { value: "30+", label: "साल का अनुभव" },
-      { value: "5,000+", label: "कारें बिकीं" },
+      { value: "50,000+", label: "कारें बिकीं" },
     ],
     badges: ["महिंद्रा फाइनेंस से अधिकृत", "उपाध्यक्ष, AICDA बरेली"],
     servicesTitle: "शुरू से आखिर तक पूरी मदद",
@@ -426,12 +426,12 @@ const hi: Dictionary = {
     ownerName: "मनजीत सिंह",
     ownerRole: "मालिक, जीत कार बाज़ार",
     ownerText:
-      "मनजीत सिंह 30 साल से ज़्यादा समय से बरेली में कारों की खरीद-बिक्री कर रहे हैं, और उनके ज़रिए 5,000 से ज़्यादा कारें बिक चुकी हैं। वे AICDA बरेली के उपाध्यक्ष हैं, और जीत कार बाज़ार महिंद्रा फाइनेंस से अधिकृत है।",
+      "मनजीत सिंह 30 साल से ज़्यादा समय से बरेली में कारों की खरीद-बिक्री कर रहे हैं, और उनके ज़रिए 50,000 से ज़्यादा कारें बिक चुकी हैं। वे AICDA बरेली के उपाध्यक्ष हैं, और जीत कार बाज़ार महिंद्रा फाइनेंस से अधिकृत है।",
     ownerText2:
       "हर सौदा वे खुद देखते हैं – सही दाम पर सही गाड़ी, फिर RC ट्रांसफर, बीमा और फाइनेंस – ताकि कार खरीदना या बेचना ईमानदार और बिना झंझट के हो। पीलीभीत बाईपास रोड पर उनसे मिलने आइए, या बस एक कॉल कीजिए।",
     ownerFacts: [
       "कार के कारोबार में 30+ साल",
-      "5,000+ कारें बिकीं",
+      "50,000+ कारें बिकीं",
       "उपाध्यक्ष, AICDA – बरेली",
       "महिंद्रा फाइनेंस से अधिकृत",
     ],
@@ -562,7 +562,7 @@ const hi: Dictionary = {
   sell: {
     title: "बरेली में अपनी पुरानी कार बेचें",
     subtitle:
-      "कार बेचना सिरदर्द नहीं होना चाहिए। व्हाट्सऐप पर जानकारी भेजिए, बाकी हम संभाल लेंगे – भरोसेमंद खरीदार ढूंढने से लेकर सौदा पक्का करने और RC ट्रांसफर के कागज़ों तक, कमीशन के आधार पर। 30+ साल और 5,000+ कारों का अनुभव।",
+      "कार बेचना सिरदर्द नहीं होना चाहिए। व्हाट्सऐप पर जानकारी भेजिए, बाकी हम संभाल लेंगे – भरोसेमंद खरीदार ढूंढने से लेकर सौदा पक्का करने और RC ट्रांसफर के कागज़ों तक, कमीशन के आधार पर। 30+ साल और 50,000+ कारों का अनुभव।",
     cta: "व्हाट्सऐप पर कार की जानकारी भेजें",
     stepsTitle: "कैसे होता है",
     steps: [
@@ -601,7 +601,7 @@ const hi: Dictionary = {
   },
   footer: {
     about:
-      "बरेली में 30+ साल · 5,000+ कारें बिकीं। कमीशन के आधार पर पुरानी और नई कारों की खरीद-बिक्री, RC ट्रांसफर, बीमा और फाइनेंस में पूरी मदद।",
+      "बरेली में 30+ साल · 50,000+ कारें बिकीं। कमीशन के आधार पर पुरानी और नई कारों की खरीद-बिक्री, RC ट्रांसफर, बीमा और फाइनेंस में पूरी मदद।",
     quickLinks: "लिंक",
     popularBrands: "कंपनी के हिसाब से पुरानी कारें",
     reachUs: "संपर्क",

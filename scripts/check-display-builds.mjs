@@ -1,5 +1,6 @@
 // Builds the site with sample cars under each display-settings fixture and checks
 // that hidden data is absent from every page, JSON-LD block and client payload.
+// Also checks the owner section / yard photos from settings/profile (PROFILE fixture).
 // Run with: npm run test:build   (takes about a minute; does not touch the real database)
 import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
@@ -12,18 +13,19 @@ const NO_VIDEO = "en/cars/2019-maruti-swift-vxi-sample1.html";
 const CLOUD = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME || "ka58qdex";
 const MP4 = `https://res.cloudinary.com/${CLOUD}/video/upload/c_limit,w_1280,h_1280,q_auto/samples/cld-sample-video.mp4`;
 const POSTER = `https://res.cloudinary.com/${CLOUD}/video/upload/f_jpg,c_fill,w_960,h_540,q_auto/samples/cld-sample-video.jpg`;
+const SITE_PHOTO = (id) => `https://res.cloudinary.com/${CLOUD}/image/upload/f_auto,q_auto,c_limit,w_1200,h_1200/${id}`;
 const videoObjects = (html) =>
   [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)]
     .flatMap((m) => [JSON.parse(m[1])].flat())
     .filter((o) => o["@type"] === "VideoObject");
 let failures = 0;
 
-function build(fixture) {
-  console.log(`\n▶ building with DISPLAY_SETTINGS=${fixture}`);
-  execFileSync("npx", ["next", "build"], {
-    stdio: ["ignore", "ignore", "inherit"],
-    env: { ...process.env, USE_SAMPLE_CARS: "true", DISPLAY_SETTINGS: fixture },
-  });
+function build(fixture, profile) {
+  console.log(`\n▶ building with DISPLAY_SETTINGS=${fixture}${profile ? ` PROFILE=${profile}` : ""}`);
+  const env = { ...process.env, USE_SAMPLE_CARS: "true", DISPLAY_SETTINGS: fixture };
+  if (profile) env.PROFILE = profile;
+  else delete env.PROFILE;
+  execFileSync("npx", ["next", "build"], { stdio: ["ignore", "ignore", "inherit"], env });
 }
 
 function files(dir = OUT, acc = []) {
@@ -67,9 +69,28 @@ check("“Recently sold” shown", /Recently sold/.test(read("en.html")));
   const plain = read(NO_VIDEO);
   check("car without video: no player, no VideoObject", !/<video/.test(plain) && videoObjects(plain).length === 0);
 }
+{
+  // No settings/profile → built-in owner text and photos, no yard section.
+  const en = read("en.html");
+  check("owner: built-in photos", en.includes('src="/about/manjeet-singh.jpg"') && en.includes('src="/about/manjeet-singh-2.jpg"'));
+  check("owner: built-in text", /over 50,000 cars have changed hands/.test(en) && /He looks after every deal personally/.test(en));
+  check("no “Our yard” without photos", !/Our yard/.test(en));
+  check("50,000+ cars sold, never 5,000", /50,000\+/.test(en) && !/(^|[^0-9])5,000/.test(en) && !/(^|[^0-9])5,000/.test(read("hi.html")));
+}
 
-// 2. price=false
-build("price-false");
+// 2. price=false (+ an owner profile saved from the app)
+build("price-false", "sample");
+{
+  const en = read("en.html");
+  const hi = read("hi.html");
+  check("owner: app photos (one Cloudinary string), no built-in ones", en.includes(SITE_PHOTO("site/owner/sample1")) && en.includes(SITE_PHOTO("site/owner/sample2")) && !en.includes("/about/manjeet-singh"));
+  check("owner: saved English role, paragraph and points", /Founder, Jeet Car Bazar/.test(en) && /Sample paragraph one\./.test(en) && /Sample fact A/.test(en));
+  check("owner: unsaved fields keep the built-in text", /He looks after every deal personally/.test(en) && !/over 50,000 cars have changed hands/.test(en));
+  check("owner: Hindi role saved, Hindi paragraphs built-in", /संस्थापक, जीत कार बाज़ार/.test(hi) && /मनजीत सिंह 30 साल से ज़्यादा/.test(hi));
+  check("owner: name unchanged", /Manjeet Singh/.test(en) && /मनजीत सिंह/.test(hi));
+  check("“Our yard” with the 3 app photos in order", /Our yard/.test(en) && [1, 2, 3].every((n) => en.includes(SITE_PHOTO(`site/yard/sample${n}`))) && en.indexOf("site/yard/sample1") < en.indexOf("site/yard/sample3"));
+  check("Hindi “हमारा यार्ड” too", /हमारा यार्ड/.test(hi) && hi.includes(SITE_PHOTO("site/yard/sample2")));
+}
 absentEverywhere("no rupee amount anywhere (pages, JSON-LD, payload)", /₹\s?\d/);
 absentEverywhere("no price value in data or JSON-LD", /"price":\s?\d/);
 check("cards and detail page say “Call for price”", /Call for price/.test(read(`en/cars/2019-maruti-swift-vxi-sample1.html`)));
