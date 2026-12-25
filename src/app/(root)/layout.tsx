@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { fontVariables } from "@/lib/fonts";
 import { LOCALE_COOKIE } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
-import { SITE_URL } from "@/lib/site";
+import { business, SITE_URL } from "@/lib/site";
 import "../globals.css";
 
 const hi = getDictionary("hi");
@@ -17,6 +17,8 @@ export const metadata: Metadata = {
   },
   openGraph: { images: [{ url: "/og-image.png", width: 1200, height: 630 }] },
   icons: { icon: "/icon.svg", apple: "/apple-touch-icon.png" },
+  // Google Search Console verifies the property at "/", so the tag must be on this page too.
+  verification: { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || business.googleSiteVerification || undefined },
 };
 
 /**

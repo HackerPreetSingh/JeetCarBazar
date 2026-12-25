@@ -43,7 +43,7 @@ export const business = {
    * TODO: Google Search Console → HTML tag method → only the content="…" value.
    * (Or set NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION as a Cloudflare build variable.)
    */
-  googleSiteVerification: "",
+  googleSiteVerification: "XmiMQ5fgEqCa81bP8adfz2VTHF0kaORoYeH1TQwyhNU",
   /** TODO: the "Share" link of the Google Business Profile once it exists. */
   googleMapsUrl: "",
   /** Other places the business is listed. Same name/address/phone everywhere helps local SEO. */
